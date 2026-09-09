@@ -62,6 +62,52 @@
   mobileMenu.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeMobileMenu));
 
   /* ---------------------------------------------------------
+     Bolinha amarela: acompanha a seção visível na nav
+  --------------------------------------------------------- */
+  const navPill = document.getElementById("navPill");
+  const navIndicator = document.getElementById("navIndicator");
+  const navLinks = Array.from(document.querySelectorAll(".nav-links a"));
+  const navSections = navLinks
+    .map((link) => document.querySelector(link.getAttribute("href")))
+    .filter(Boolean);
+
+  const moveIndicatorTo = (link) => {
+    if (!navIndicator || !navPill) return;
+    navLinks.forEach((a) => a.classList.remove("is-active"));
+
+    if (!link) {
+      navIndicator.classList.remove("is-active");
+      return;
+    }
+
+    link.classList.add("is-active");
+
+    const pillRect = navPill.getBoundingClientRect();
+    const elRect = link.getBoundingClientRect();
+
+    navIndicator.style.transform = `translate(${elRect.left - pillRect.left}px, ${elRect.top - pillRect.top}px)`;
+    navIndicator.style.width = `${elRect.width}px`;
+    navIndicator.style.height = `${elRect.height}px`;
+    navIndicator.style.borderRadius = "var(--radius-full)";
+    navIndicator.classList.add("is-active");
+  };
+
+  if (navSections.length) {
+    const sectionIO = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const link = navLinks[navSections.indexOf(entry.target)];
+            moveIndicatorTo(link);
+          }
+        });
+      },
+      { rootMargin: "-45% 0px -45% 0px", threshold: 0 }
+    );
+    navSections.forEach((section) => sectionIO.observe(section));
+  }
+
+  /* ---------------------------------------------------------
      Scroll reveal (IntersectionObserver) com stagger por seção
   --------------------------------------------------------- */
   const revealEls = document.querySelectorAll("[data-reveal]");
