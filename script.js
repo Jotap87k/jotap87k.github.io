@@ -105,6 +105,19 @@
       { rootMargin: "-45% 0px -45% 0px", threshold: 0 }
     );
     navSections.forEach((section) => sectionIO.observe(section));
+
+    // Enquanto o topo (hero) estiver visível, nenhum link do menu corresponde
+    // a ele — sem isso a bolinha ficava "presa" no último item ativo.
+    const heroSection = document.getElementById("top");
+    if (heroSection) {
+      const onScrollClearAtTop = () => {
+        if (window.scrollY < heroSection.offsetHeight * 0.55) {
+          moveIndicatorTo(null);
+        }
+      };
+      onScrollClearAtTop();
+      window.addEventListener("scroll", onScrollClearAtTop, { passive: true });
+    }
   }
 
   /* ---------------------------------------------------------
