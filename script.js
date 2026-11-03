@@ -1,7 +1,72 @@
 (() => {
   "use strict";
 
+  const root = document.documentElement;
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isFinePointer = window.matchMedia("(pointer: fine)").matches;
+
+  /* ---------------------------------------------------------
+     Tema claro / escuro
+     - o <head> já aplica o tema salvo (ou o do sistema) antes de pintar
+     - a chave troca, salva e anima com um círculo saindo do botão
+  --------------------------------------------------------- */
+  const themeToggle = document.getElementById("themeToggle");
+  const metaTheme = document.getElementById("metaTheme");
+  const THEME_COLORS = { light: "#f3f0ea", dark: "#100904" };
+
+  const currentTheme = () => (root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+
+  const syncThemeUI = () => {
+    const t = currentTheme();
+    if (metaTheme) metaTheme.setAttribute("content", THEME_COLORS[t]);
+    if (themeToggle) {
+      themeToggle.setAttribute("aria-checked", String(t === "dark"));
+      themeToggle.setAttribute("title", t === "dark" ? "Mudar para o modo claro" : "Mudar para o modo escuro");
+    }
+  };
+
+  const applyTheme = (t, save) => {
+    root.setAttribute("data-theme", t);
+    if (save) {
+      try { localStorage.setItem("theme", t); } catch (e) { /* modo privado */ }
+    }
+    syncThemeUI();
+  };
+
+  syncThemeUI();
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const next = currentTheme() === "dark" ? "light" : "dark";
+
+      if (!document.startViewTransition || prefersReducedMotion) {
+        applyTheme(next, true);
+        return;
+      }
+
+      const r = themeToggle.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+      const vt = document.startViewTransition(() => applyTheme(next, true));
+      vt.ready.then(() => {
+        root.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: 700, easing: "cubic-bezier(0.16, 0.8, 0.24, 1)", pseudoElement: "::view-transition-new(root)" }
+        );
+      }).catch(() => {});
+    });
+  }
+
+  // Se a pessoa nunca escolheu, acompanha o tema do sistema
+  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+  const followSystem = (e) => {
+    let saved = null;
+    try { saved = localStorage.getItem("theme"); } catch (err) {}
+    if (saved !== "light" && saved !== "dark") applyTheme(e.matches ? "dark" : "light", false);
+  };
+  if (systemDark.addEventListener) systemDark.addEventListener("change", followSystem);
 
   /* ---------------------------------------------------------
      Ano no rodapé
@@ -10,35 +75,28 @@
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   /* ---------------------------------------------------------
-     Marca a página como carregada (dispara animação de entrada da nav)
+     Página carregada (entrada da nav)
   --------------------------------------------------------- */
-  window.addEventListener("load", () => {
-    document.body.classList.add("loaded");
-  });
+  const markLoaded = () => document.body.classList.add("loaded");
+  if (document.readyState === "complete") markLoaded();
+  else window.addEventListener("load", markLoaded);
+  setTimeout(markLoaded, 1200); // garantia caso alguma imagem demore
 
   /* ---------------------------------------------------------
-     Nav: fundo translúcido/blur ao rolar
+     Nav com fundo ao rolar + barra de progresso
   --------------------------------------------------------- */
-  const navWrap = document.querySelector(".nav-wrap");
-  const onScrollNav = () => {
-    navWrap.classList.toggle("is-scrolled", window.scrollY > 24);
-  };
-  onScrollNav();
-  window.addEventListener("scroll", onScrollNav, { passive: true });
-
-  /* ---------------------------------------------------------
-     Barra de progresso de leitura
-  --------------------------------------------------------- */
+  const navWrap = document.getElementById("navWrap");
   const progressBar = document.getElementById("scrollProgress");
-  const onScrollProgress = () => {
+
+  const onScroll = () => {
+    const y = window.scrollY;
+    navWrap.classList.toggle("is-scrolled", y > 24);
     const doc = document.documentElement;
-    const scrollTop = doc.scrollTop || document.body.scrollTop;
-    const scrollHeight = (doc.scrollHeight || document.body.scrollHeight) - doc.clientHeight;
-    const pct = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
-    progressBar.style.width = pct + "%";
+    const max = doc.scrollHeight - doc.clientHeight;
+    progressBar.style.width = (max > 0 ? (y / max) * 100 : 0) + "%";
   };
-  onScrollProgress();
-  window.addEventListener("scroll", onScrollProgress, { passive: true });
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
 
   /* ---------------------------------------------------------
      Menu mobile
@@ -46,86 +104,104 @@
   const navToggle = document.getElementById("navToggle");
   const mobileMenu = document.getElementById("mobileMenu");
 
-  const closeMobileMenu = () => {
-    navToggle.setAttribute("aria-expanded", "false");
-    mobileMenu.classList.remove("is-open");
-    document.body.style.overflow = "";
+  const setMenu = (open) => {
+    navToggle.setAttribute("aria-expanded", String(open));
+    navToggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+    mobileMenu.classList.toggle("is-open", open);
+    document.body.style.overflow = open ? "hidden" : "";
   };
 
   navToggle.addEventListener("click", () => {
-    const isOpen = navToggle.getAttribute("aria-expanded") === "true";
-    navToggle.setAttribute("aria-expanded", String(!isOpen));
-    mobileMenu.classList.toggle("is-open", !isOpen);
-    document.body.style.overflow = !isOpen ? "hidden" : "";
+    setMenu(navToggle.getAttribute("aria-expanded") !== "true");
   });
-
-  mobileMenu.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeMobileMenu));
+  mobileMenu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
   /* ---------------------------------------------------------
-     Bolinha amarela: acompanha a seção visível na nav
+     Pílula da nav: indicador deslizante (ativo + hover)
   --------------------------------------------------------- */
   const navPill = document.getElementById("navPill");
-  const navIndicator = document.getElementById("navIndicator");
-  const navLinks = Array.from(document.querySelectorAll(".nav-links a"));
-  const navSections = navLinks
-    .map((link) => document.querySelector(link.getAttribute("href")))
-    .filter(Boolean);
+  const indicator = navPill ? navPill.querySelector(".nav-indicator") : null;
+  const navLinks = navPill ? Array.from(navPill.querySelectorAll("a")) : [];
+  let activeLink = null;
 
-  const moveIndicatorTo = (link) => {
-    if (!navIndicator || !navPill) return;
-    navLinks.forEach((a) => a.classList.remove("is-active"));
-
-    if (!link) {
-      navIndicator.classList.remove("is-active");
-      return;
-    }
-
-    link.classList.add("is-active");
-
-    const pillRect = navPill.getBoundingClientRect();
-    const elRect = link.getBoundingClientRect();
-
-    navIndicator.style.transform = `translate(${elRect.left - pillRect.left}px, ${elRect.top - pillRect.top}px)`;
-    navIndicator.style.width = `${elRect.width}px`;
-    navIndicator.style.height = `${elRect.height}px`;
-    navIndicator.style.borderRadius = "var(--radius-full)";
-    navIndicator.classList.add("is-active");
+  const moveIndicator = (link) => {
+    if (!indicator) return;
+    if (!link || !link.offsetWidth) { indicator.style.opacity = "0"; return; }
+    indicator.style.opacity = "1";
+    indicator.style.width = link.offsetWidth + "px";
+    indicator.style.transform = `translateX(${link.offsetLeft}px)`;
   };
 
-  if (navSections.length) {
+  navLinks.forEach((a) => {
+    a.addEventListener("mouseenter", () => moveIndicator(a));
+    a.addEventListener("focus", () => moveIndicator(a));
+  });
+  if (navPill) navPill.addEventListener("mouseleave", () => moveIndicator(activeLink));
+  window.addEventListener("resize", () => moveIndicator(activeLink));
+
+  /* ---------------------------------------------------------
+     Seção atual → link da nav + pontos laterais (01 … 07)
+  --------------------------------------------------------- */
+  const sdNum = document.getElementById("sdNum");
+  const dotLinks = Array.from(document.querySelectorAll("#sdList a"));
+  const sections = dotLinks
+    .map((a) => document.querySelector(a.getAttribute("href")))
+    .filter(Boolean);
+
+  const setCurrent = (index) => {
+    const id = sections[index] ? "#" + sections[index].id : null;
+
+    dotLinks.forEach((a, i) => {
+      a.classList.toggle("is-active", i === index);
+      if (i === index) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+    if (sdNum) sdNum.textContent = String(index + 1).padStart(2, "0");
+
+    activeLink = navLinks.find((a) => a.getAttribute("href") === id) || null;
+    navLinks.forEach((a) => a.classList.toggle("is-active", a === activeLink));
+    moveIndicator(activeLink);
+  };
+
+  if (sections.length) {
     const sectionIO = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const link = navLinks[navSections.indexOf(entry.target)];
-            moveIndicatorTo(link);
-          }
+          if (entry.isIntersecting) setCurrent(sections.indexOf(entry.target));
         });
       },
-      { rootMargin: "-45% 0px -45% 0px", threshold: 0 }
+      { rootMargin: "-45% 0px -50% 0px", threshold: 0 }
     );
-    navSections.forEach((section) => sectionIO.observe(section));
-
-    // Enquanto o topo (hero) estiver visível, nenhum link do menu corresponde
-    // a ele — sem isso a bolinha ficava "presa" no último item ativo.
-    const heroSection = document.getElementById("top");
-    if (heroSection) {
-      const onScrollClearAtTop = () => {
-        if (window.scrollY < heroSection.offsetHeight * 0.55) {
-          moveIndicatorTo(null);
-        }
-      };
-      onScrollClearAtTop();
-      window.addEventListener("scroll", onScrollClearAtTop, { passive: true });
-    }
+    sections.forEach((s) => sectionIO.observe(s));
+    setCurrent(0);
   }
 
   /* ---------------------------------------------------------
-     Scroll reveal (IntersectionObserver) com stagger por seção
+     Serviços: acordeão (um aberto por vez)
+  --------------------------------------------------------- */
+  const services = Array.from(document.querySelectorAll(".service"));
+  services.forEach((item) => {
+    const btn = item.querySelector(".service-head");
+    btn.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("is-open");
+      services.forEach((other) => {
+        other.classList.remove("is-open");
+        other.querySelector(".service-head").setAttribute("aria-expanded", "false");
+      });
+      if (willOpen) {
+        item.classList.add("is-open");
+        btn.setAttribute("aria-expanded", "true");
+      }
+    });
+  });
+
+  /* ---------------------------------------------------------
+     Scroll reveal com stagger por seção
   --------------------------------------------------------- */
   const revealEls = document.querySelectorAll("[data-reveal]");
 
-  if (prefersReducedMotion) {
+  if (prefersReducedMotion || !("IntersectionObserver" in window)) {
     revealEls.forEach((el) => el.classList.add("is-visible"));
   } else {
     const groups = new Map();
@@ -140,41 +216,33 @@
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           const el = entry.target;
-          const section = el.closest("section") || document.body;
-          const siblings = groups.get(section) || [el];
-          const index = siblings.indexOf(el);
-          const delay = Math.min(index, 6) * 70;
+          const siblings = groups.get(el.closest("section") || document.body) || [el];
+          const delay = Math.min(siblings.indexOf(el), 7) * 80;
           setTimeout(() => el.classList.add("is-visible"), delay);
           io.unobserve(el);
         });
       },
-      { threshold: 0.15, rootMargin: "0px 0px -8% 0px" }
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
     );
-
     revealEls.forEach((el) => io.observe(el));
   }
 
   /* ---------------------------------------------------------
-     Contadores numéricos (stats)
+     Contadores numéricos
   --------------------------------------------------------- */
-  const counters = document.querySelectorAll("[data-counter]");
   const animateCounter = (el) => {
     const target = parseInt(el.dataset.counter, 10);
     if (Number.isNaN(target)) return;
-    if (prefersReducedMotion) {
-      el.textContent = target;
-      return;
-    }
-    const duration = 900;
+    if (prefersReducedMotion) { el.textContent = target; return; }
+    // anos (ex.: 2022) contam só os últimos passos
+    const from = target > 100 ? target - 24 : 0;
+    const duration = 1000;
     const start = performance.now();
-    const startVal = 0;
-    el.textContent = "0";
     const step = (now) => {
       const t = Math.min((now - start) / duration, 1);
       const eased = 1 - Math.pow(1 - t, 3);
-      el.textContent = Math.round(startVal + (target - startVal) * eased);
+      el.textContent = Math.round(from + (target - from) * eased);
       if (t < 1) requestAnimationFrame(step);
-      else el.textContent = target;
     };
     requestAnimationFrame(step);
   };
@@ -188,74 +256,377 @@
         }
       });
     },
-    { threshold: 0.2, rootMargin: "0px 0px -10% 0px" }
+    { threshold: 0.3 }
   );
-  counters.forEach((el) => counterIO.observe(el));
+  document.querySelectorAll("[data-counter]").forEach((el) => counterIO.observe(el));
 
   /* ---------------------------------------------------------
-     Efeito de digitação no mini card de código do Hero
+     Janela de código: abas SQL / Python, digitação com realce
   --------------------------------------------------------- */
   const typeCodeEl = document.getElementById("typeCode");
-  if (typeCodeEl) {
-    const lines = [
-      { text: "SELECT nome, foco", cls: "" },
-      { text: "FROM candidato", cls: "" },
-      { text: "WHERE stack IN ('Python','SQL','Power BI')", cls: "" },
-      { text: "  AND objetivo = 'estágio em dados';", cls: "" },
-    ];
-    let started = false;
+  const codeWindow = document.querySelector(".code-window");
 
-    const typeLines = () => {
-      if (started) return;
-      started = true;
+  if (typeCodeEl && codeWindow) {
+    const SNIPPETS = {
+      sql: {
+        code: [
+          "SELECT nome, foco",
+          "FROM candidato",
+          "WHERE stack IN ('Python','SQL','Power BI')",
+          "  AND objetivo = 'estágio em dados';",
+        ].join("\n"),
+        keywords: ["SELECT", "FROM", "WHERE", "IN", "AND", "GROUP", "BY", "ORDER", "JOIN"],
+        bars: [38, 62, 48, 81, 57, 94, 70],
+        time: "0,04 s",
+      },
+      py: {
+        code: [
+          "import pandas as pd",
+          "",
+          "df = pd.read_csv('vendas.csv')",
+          "kpi = df.groupby('mes')['receita'].sum()",
+          "print(kpi.tail(3))  # últimos 3 meses",
+        ].join("\n"),
+        keywords: ["import", "as", "from", "def", "return", "for", "in", "if"],
+        bars: [52, 44, 66, 58, 77, 93, 71],
+        time: "0,31 s",
+      },
+    };
+
+    const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const TOKEN = /('[^'\n]*'?|"[^"\n]*"?)|(#[^\n]*|--[^\n]*)|\b(\d+(?:\.\d+)?)\b|([A-Za-zÀ-ú_]+)(?=\()|([A-Za-zÀ-ú_]+)/g;
+
+    const highlight = (src, keywords) => {
+      let out = "";
+      let last = 0;
+      src.replace(TOKEN, (m, str, com, num, fn, word, idx) => {
+        out += esc(src.slice(last, idx));
+        last = idx + m.length;
+        if (str) out += `<span class="str">${esc(str)}</span>`;
+        else if (com) out += `<span class="com">${esc(com)}</span>`;
+        else if (num) out += `<span class="num">${num}</span>`;
+        else if (fn) out += `<span class="fn">${esc(fn)}</span>`;
+        else if (keywords.includes(word)) out += `<span class="kw">${word}</span>`;
+        else out += esc(word);
+        return m;
+      });
+      return out + esc(src.slice(last));
+    };
+
+    const cursor = '<span class="cursor-blink"></span>';
+    const tabs = Array.from(codeWindow.querySelectorAll(".code-tab"));
+    const bars = Array.from(codeWindow.querySelectorAll(".code-chart .bar"));
+    const statusWrap = codeWindow.querySelector(".code-status");
+    const statusEl = document.getElementById("codeStatus");
+    const linesEl = document.getElementById("codeLines");
+    const timeEl = document.getElementById("codeTime");
+    let timer = 0;
+    let runId = 0;
+
+    const setBusy = (busy) => {
+      if (statusWrap) statusWrap.classList.toggle("is-busy", busy);
+      if (statusEl) statusEl.textContent = busy ? "executando" : "pronto";
+    };
+
+    const run = (key) => {
+      const s = SNIPPETS[key];
+      const id = ++runId;
+      clearTimeout(timer);
+      bars.forEach((b, i) => b.style.setProperty("--h", s.bars[i] + "%"));
+      if (linesEl) linesEl.textContent = s.code.split("\n").length + " linhas";
+      if (timeEl) timeEl.textContent = s.time;
 
       if (prefersReducedMotion) {
-        typeCodeEl.textContent = lines.map((l) => l.text).join("\n");
+        typeCodeEl.innerHTML = highlight(s.code, s.keywords) + cursor;
         return;
       }
-
-      let li = 0, ci = 0;
-      let buffer = "";
-      const cursor = '<span class="cursor-blink"></span>';
-
+      setBusy(true);
+      let i = 0;
       const tick = () => {
-        if (li >= lines.length) {
-          typeCodeEl.innerHTML = buffer + cursor;
-          return;
-        }
-        const line = lines[li].text;
-        if (ci < line.length) {
-          ci++;
-          typeCodeEl.innerHTML = buffer + line.slice(0, ci) + cursor;
-          setTimeout(tick, 18 + Math.random() * 22);
+        if (id !== runId) return;
+        i++;
+        typeCodeEl.innerHTML = highlight(s.code.slice(0, i), s.keywords) + cursor;
+        if (i < s.code.length) {
+          const pause = s.code[i - 1] === "\n" ? 160 : 16 + Math.random() * 24;
+          timer = setTimeout(tick, pause);
         } else {
-          buffer += line + "\n";
-          li++;
-          ci = 0;
-          setTimeout(tick, 160);
+          setBusy(false);
         }
       };
       tick();
     };
 
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        if (tab.classList.contains("is-active")) return;
+        tabs.forEach((t) => {
+          const on = t === tab;
+          t.classList.toggle("is-active", on);
+          t.setAttribute("aria-selected", String(on));
+        });
+        run(tab.dataset.tab);
+      });
+    });
+
     const codeIO = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            typeLines();
-            codeIO.unobserve(entry.target);
-          }
+          if (entry.isIntersecting) { run("sql"); codeIO.unobserve(entry.target); }
         });
       },
       { threshold: 0.4 }
     );
-    codeIO.observe(document.querySelector(".data-card"));
+    codeIO.observe(codeWindow);
   }
 
   /* ---------------------------------------------------------
-     Cursor customizado removido
+     Hero: cartões e anel acompanham levemente o cursor (parallax)
   --------------------------------------------------------- */
-  const isFinePointer = window.matchMedia("(pointer: fine)").matches;
+  const heroStage = document.getElementById("heroStage");
+  if (heroStage && isFinePointer && !prefersReducedMotion) {
+    const hero = document.getElementById("top");
+    let raf = 0;
+    hero.addEventListener("mousemove", (e) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = hero.getBoundingClientRect();
+        const mx = ((e.clientX - r.left) / r.width) * 2 - 1;
+        const my = ((e.clientY - r.top) / r.height) * 2 - 1;
+        heroStage.style.setProperty("--mx", mx.toFixed(3));
+        heroStage.style.setProperty("--my", my.toFixed(3));
+      });
+    });
+    hero.addEventListener("mouseleave", () => {
+      heroStage.style.setProperty("--mx", "0");
+      heroStage.style.setProperty("--my", "0");
+    });
+  }
+
+  /* ---------------------------------------------------------
+     Hero: anel 3D girando em volta da foto
+     Os cartões nascem dos dados abaixo. Cada um fica na camada de trás
+     (.ring--back, atrás da foto) ou da frente (.ring--front) conforme o
+     ângulo atual, e vira 180° quando está de costas para o leitor, então
+     o texto nunca aparece espelhado.
+  --------------------------------------------------------- */
+  const portraitEl = document.querySelector(".portrait");
+  const planeBack = document.querySelector(".ring--back .ring-plane");
+  const planeFront = document.querySelector(".ring--front .ring-plane");
+  const heroEl = document.getElementById("top");
+
+  if (portraitEl && planeBack && planeFront && heroEl && heroStage) {
+    const RING_SKILLS = [
+      { n: "Python",        s: "Pandas, NumPy",  c: "lime",   i: "terminal" },
+      { n: "SQL",           s: "JOIN, GROUP BY", c: "violet", i: "database" },
+      { n: "Power BI",      s: "KPIs e DAX",     c: "peach",  i: "bars" },
+      { n: "Excel",         s: "Planilhas",      c: "green",  i: "table" },
+      { n: "Node.js",       s: "Back-end",       c: "green",  i: "hexagon" },
+      { n: "JavaScript",    s: "ES6+",           c: "peach",  i: "braces" },
+      { n: "HTML/CSS",      s: "Layouts",        c: "blue",   i: "tags" },
+      { n: "Git/GitHub",    s: "Versionamento",  c: "violet", i: "branch" },
+      { n: "APIs",          s: "Twilio, OpenAI", c: "blue",   i: "link" },
+      { n: "SQLite",        s: "Banco local",    c: "lime",   i: "file" },
+      { n: "PostgreSQL",    s: "Relacional",     c: "blue",   i: "server" },
+      { n: "Express",       s: "Rotas e API",    c: "peach",  i: "route" },
+      { n: "TypeScript",    s: "Tipagem",        c: "blue",   i: "type" },
+      { n: "React",         s: "Interfaces",     c: "violet", i: "layers" },
+      { n: "Stripe",        s: "Pagamentos",     c: "violet", i: "card" },
+      { n: "Google Agenda", s: "Agendamentos",   c: "lime",   i: "calendar" },
+    ];
+    const RING_ICONS = {
+      terminal: '<path d="M4 17l6-5-6-5M12 19h8"/>',
+      database: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+      bars: '<path d="M5 20V12M12 20V5M19 20v-9"/>',
+      table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
+      hexagon: '<path d="M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z"/>',
+      braces: '<path d="M8 4c-2 0-3 1-3 3v2c0 1.2-1 2.3-2 3 1 .7 2 1.8 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.2 1 2.3 2 3-1 .7-2 1.8-2 3v2c0 2-1 3-3 3"/>',
+      tags: '<path d="M9 8l-4 4 4 4M15 8l4 4-4 4M13.5 6l-3 12"/>',
+      branch: '<circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="9" r="2.2"/><path d="M6 7.7v8.6M18 11.2c0 4-6 3.5-10.5 6"/>',
+      link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+      file: '<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>',
+      server: '<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/>',
+      route: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+      type: '<path d="M5 6h14M12 6v13M9 19h6"/>',
+      layers: '<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',
+      card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+      calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    };
+    const DECOS = ["moon", "term", "peak", "glass"];
+    const DECO_HTML = {
+      term: '<code>&gt; SELECT insight;</code><span class="oc-bars"><i style="--h:40%"></i><i style="--h:70%"></i><i style="--h:52%"></i><i style="--h:92%"></i></span>',
+    };
+
+    const RAD = Math.PI / 180;
+    const SECONDS_PER_TURN = 48;
+    const SWAP_DEPTH = -0.97;   // troca a skill do cartão quando ele está bem lá atrás
+    const slots = [];
+    let count = 0;
+    let radius = 270;
+    let spin = 0;
+    let nextSkill = 0;
+
+    const fillSkill = (slot, skill) => {
+      slot.skill = skill;
+      slot.el.innerHTML =
+        `<span class="oc-icon oc-icon--${skill.c}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${RING_ICONS[skill.i]}</svg></span>` +
+        `<span><b>${skill.n}</b><small>${skill.s}</small></span>`;
+    };
+
+    // próxima skill da lista que ainda não está em nenhum cartão
+    const nextFreeSkill = () => {
+      const shown = new Set(slots.map((s) => s.skill && s.skill.n));
+      for (let k = 0; k < RING_SKILLS.length; k++) {
+        const skill = RING_SKILLS[nextSkill % RING_SKILLS.length];
+        nextSkill++;
+        if (!shown.has(skill.n)) return skill;
+      }
+      return RING_SKILLS[0];
+    };
+
+    const ringCount = () => (window.innerWidth < 700 ? 8 : window.innerWidth < 1180 ? 12 : 14);
+
+    const build = (n) => {
+      slots.forEach((s) => s.el.remove());
+      slots.length = 0;
+      count = n;
+      nextSkill = 0;
+      const decoCount = n >= 12 ? 4 : 3;
+      const decoAt = new Set();
+      for (let d = 0; d < decoCount; d++) decoAt.add(Math.round(((d + 0.5) * n) / decoCount) % n);
+
+      let decoIdx = 0;
+      for (let i = 0; i < n; i++) {
+        const el = document.createElement("div");
+        const slot = { el, a: (i * 360) / n, y: 0, front: null, swapped: false, skill: null };
+        const wave = Math.sin(i * 2.4) * 8;
+        if (decoAt.has(i)) {
+          const type = DECOS[decoIdx++ % DECOS.length];
+          el.className = `panel panel--${type}`;
+          if (DECO_HTML[type]) el.innerHTML = DECO_HTML[type];
+          slot.y = (i % 2 ? 18 : -22) + wave;
+        } else {
+          el.className = "panel panel--card";
+          slot.y = (i % 2 ? 36 : -36) + wave;
+          fillSkill(slot, nextFreeSkill());
+        }
+        slots.push(slot);
+      }
+    };
+
+    const readRadius = () => {
+      radius = parseFloat(getComputedStyle(portraitEl).getPropertyValue("--R")) || 270;
+    };
+
+    const render = () => {
+      const sway = parseFloat(getComputedStyle(portraitEl).getPropertyValue("--sway")) || 0;
+      const mx = parseFloat(heroStage.style.getPropertyValue("--mx")) || 0;
+      const tilt = sway + mx * 9;          // mesmo giro que o CSS aplica no plano
+      for (const s of slots) {
+        const a = s.a + spin;
+        const c = Math.cos((a + tilt) * RAD);
+        const front = c > 0;
+        if (front !== s.front) {
+          s.front = front;
+          (front ? planeFront : planeBack).appendChild(s.el);
+          s.el.classList.toggle("is-back", !front);
+        }
+        s.el.style.transform =
+          `translateY(${s.y.toFixed(1)}px) rotateY(${a.toFixed(2)}deg) translateZ(${radius}px)` + (front ? "" : " rotateY(180deg)");
+        s.el.style.opacity = front ? "1" : (0.4 + 0.6 * (1 + c)).toFixed(3);
+
+        if (s.skill) {
+          if (c < SWAP_DEPTH && !s.swapped) {
+            s.swapped = true;
+            fillSkill(s, nextFreeSkill());
+          } else if (c > -0.6) {
+            s.swapped = false;
+          }
+        }
+      }
+    };
+
+    // laço de animação: só roda com o hero na tela e a aba visível
+    let raf = 0;
+    let last = 0;
+    let running = false;
+    let speed = 1;
+    let targetSpeed = 1;
+    let inView = true;
+
+    const tick = (t) => {
+      if (!running) return;
+      const dt = Math.min((t - last) / 1000, 0.05);
+      last = t;
+      speed += (targetSpeed - speed) * Math.min(1, dt * 6);
+      spin = (spin + (360 / SECONDS_PER_TURN) * speed * dt) % 360;
+      render();
+      raf = requestAnimationFrame(tick);
+    };
+    const sync = () => {
+      const shouldRun = inView && !document.hidden && !prefersReducedMotion;
+      if (shouldRun && !running) {
+        running = true;
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      } else if (!shouldRun && running) {
+        running = false;
+        cancelAnimationFrame(raf);
+      }
+    };
+
+    readRadius();
+    build(ringCount());
+    render();
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }).observe(heroEl);
+    }
+    document.addEventListener("visibilitychange", sync);
+    if (isFinePointer) {
+      heroEl.addEventListener("mouseenter", () => { targetSpeed = 0; });
+      heroEl.addEventListener("mouseleave", () => { targetSpeed = 1; });
+    }
+
+    let resizeRaf = 0;
+    window.addEventListener("resize", () => {
+      cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        readRadius();
+        const n = ringCount();
+        if (n !== count) build(n);
+        render();
+      });
+    });
+    sync();
+  }
+
+  /* ---------------------------------------------------------
+     Bolha "Abrir ↗" seguindo o cursor sobre as janelas dos projetos
+  --------------------------------------------------------- */
+  const chip = document.getElementById("cursorChip");
+  if (chip && isFinePointer) {
+    let cx = 0, cy = 0, tx = 0, ty = 0, rafChip = 0;
+    const loop = () => {
+      cx += (tx - cx) * 0.22;
+      cy += (ty - cy) * 0.22;
+      chip.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      if (Math.abs(tx - cx) > 0.3 || Math.abs(ty - cy) > 0.3) rafChip = requestAnimationFrame(loop);
+      else rafChip = 0;
+    };
+    const follow = (e) => {
+      tx = e.clientX; ty = e.clientY;
+      if (!chip.classList.contains("is-on")) { cx = tx; cy = ty; }
+      if (!rafChip) rafChip = requestAnimationFrame(loop);
+    };
+    document.querySelectorAll(".window").forEach((w) => {
+      w.addEventListener("mouseenter", (e) => { follow(e); chip.classList.add("is-on"); });
+      w.addEventListener("mousemove", follow);
+      w.addEventListener("mouseleave", () => chip.classList.remove("is-on"));
+    });
+  } else if (chip) {
+    chip.remove();
+  }
 
   /* ---------------------------------------------------------
      Botões magnéticos (leve atração ao cursor)
@@ -263,21 +634,12 @@
   if (isFinePointer && !prefersReducedMotion) {
     document.querySelectorAll(".magnetic").forEach((btn) => {
       btn.addEventListener("mousemove", (e) => {
-        const rect = btn.getBoundingClientRect();
-        const x = e.clientX - rect.left - rect.width / 2;
-        const y = e.clientY - rect.top - rect.height / 2;
-        btn.style.transform = `translate(${x * 0.18}px, ${y * 0.35}px)`;
+        const r = btn.getBoundingClientRect();
+        const x = e.clientX - r.left - r.width / 2;
+        const y = e.clientY - r.top - r.height / 2;
+        btn.style.transform = `translate(${x * 0.14}px, ${y * 0.28}px)`;
       });
-      btn.addEventListener("mouseleave", () => {
-        btn.style.transform = "";
-      });
+      btn.addEventListener("mouseleave", () => { btn.style.transform = ""; });
     });
   }
-
-  /* ---------------------------------------------------------
-     Fecha o menu mobile com Esc
-  --------------------------------------------------------- */
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeMobileMenu();
-  });
 })();

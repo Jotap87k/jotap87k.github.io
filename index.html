@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>João Pedro Gonzaga — Análise de Dados & TI</title>
 <meta name="description" content="Portfólio de João Pedro Gonzaga de Assis, estudante de Análise e Desenvolvimento de Sistemas em Salvador, com foco em análise de dados, Python, SQL, Power BI e automação.">
+<meta name="theme-color" content="#f3f0ea" id="metaTheme">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
@@ -12,11 +13,25 @@
 <meta property="og:description" content="Estudante de ADS em Salvador. Transformo dados em decisões com Python, SQL e Power BI.">
 <meta property="og:locale" content="pt_BR">
 
+<!-- Tema: aplicado antes de pintar a página, sem "piscar" -->
+<script>
+  (function () {
+    var t;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") {
+      t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    var d = document.documentElement;
+    d.setAttribute("data-theme", t);
+    d.classList.add("js");
+  })();
+</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0E14'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%23E8B54A' text-anchor='middle'%3EJP%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23100904'/%3E%3Ctext x='16' y='21.5' font-family='Georgia' font-size='14' font-style='italic' fill='%23ffedd7' text-anchor='middle'%3EJP%3C/text%3E%3C/svg%3E">
 
 <link rel="stylesheet" href="style.css">
 </head>
@@ -27,45 +42,49 @@
 <!-- Barra de progresso de leitura -->
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-<!-- Cursor customizado (somente desktop, ligado via JS) -->
-<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
-<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
-
 <!-- ================= NAV ================= -->
-<header class="nav-wrap">
-  <nav class="nav-pill" id="navPill" aria-label="Navegação principal">
-    <span class="nav-pill-indicator" id="navIndicator" aria-hidden="true"></span>
-
-    <a href="#top" class="nav-logo" aria-label="Ir para o início">
-      <span class="nav-logo-mark" aria-hidden="true">
-        <img src="assets/img/avatar.jpg" alt="" class="nav-logo-img">
-      </span>
+<header class="nav-wrap" id="navWrap">
+  <nav class="nav container" aria-label="Navegação principal">
+    <a href="#top" class="brand" aria-label="João Pedro — ir para o início">
+      João Pedro<sup class="brand-mark" aria-hidden="true">°</sup>
     </a>
 
-    <ul class="nav-links">
+    <ul class="nav-pill" id="navPill">
+      <li class="nav-indicator" aria-hidden="true"></li>
+      <li><a href="#servicos">Serviços</a></li>
       <li><a href="#sobre">Sobre</a></li>
       <li><a href="#projetos">Projetos</a></li>
-      <li><a href="#experiencia">Experiência</a></li>
+      <li><a href="#experiencia">Trajetória</a></li>
       <li><a href="#skills">Skills</a></li>
-      <li><a href="#servicos">Serviços</a></li>
-      <li><a href="#contato">Contato</a></li>
     </ul>
 
-    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mobileMenu" aria-label="Abrir menu">
-      <span></span><span></span><span></span>
-    </button>
+    <div class="nav-actions">
+      <!-- Chave claro / escuro -->
+      <button class="theme-switch" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Modo escuro">
+        <span class="ts-knob" aria-hidden="true"></span>
+        <svg class="ts-icon ts-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>
+        <svg class="ts-icon ts-moon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a href="#contato" class="btn btn-ink btn-sm nav-cta">
+        <span>Vamos conversar</span>
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Abrir menu">
+        <span></span><span></span>
+      </button>
+    </div>
   </nav>
 </header>
 
-<!-- Menu mobile fullscreen -->
+<!-- Menu mobile -->
 <div class="mobile-menu" id="mobileMenu">
   <ul>
-    <li><a href="#sobre">Sobre</a></li>
-    <li><a href="#projetos">Projetos</a></li>
-    <li><a href="#experiencia">Experiência</a></li>
-    <li><a href="#skills">Skills</a></li>
-    <li><a href="#servicos">Serviços</a></li>
-    <li><a href="#contato">Contato</a></li>
+    <li><a href="#servicos"><span>01</span>Serviços</a></li>
+    <li><a href="#sobre"><span>02</span>Sobre</a></li>
+    <li><a href="#projetos"><span>03</span>Projetos</a></li>
+    <li><a href="#experiencia"><span>04</span>Trajetória</a></li>
+    <li><a href="#skills"><span>05</span>Skills</a></li>
+    <li><a href="#contato"><span>06</span>Contato</a></li>
   </ul>
   <div class="mobile-menu-foot">
     <span>joaopedrotrabalho87k@gmail.com</span>
@@ -73,104 +92,265 @@
   </div>
 </div>
 
+<!-- Rótulo vertical na borda (Oryzo: "ORYZO 1-MODEL") -->
+<p class="side-label" aria-hidden="true">João Pedro <i></i> Dados &amp; TI <i></i> Portfólio 2026</p>
+
+<!-- Indicador de seções (Joker: 01 · ◉ · • · • · 07) -->
+<nav class="section-dots" aria-label="Seções da página">
+  <span class="sd-num" id="sdNum">01</span>
+  <ol id="sdList">
+    <li><a href="#top" aria-label="Início"></a></li>
+    <li><a href="#servicos" aria-label="Serviços"></a></li>
+    <li><a href="#sobre" aria-label="Sobre"></a></li>
+    <li><a href="#projetos" aria-label="Projetos"></a></li>
+    <li><a href="#experiencia" aria-label="Trajetória"></a></li>
+    <li><a href="#skills" aria-label="Skills"></a></li>
+    <li><a href="#contato" aria-label="Contato"></a></li>
+  </ol>
+  <span class="sd-num sd-num--end">07</span>
+</nav>
+
+<!-- Bolha que segue o cursor sobre os projetos -->
+<div class="cursor-chip" id="cursorChip" aria-hidden="true">Abrir <span>↗</span></div>
+
 <main id="main">
 
   <!-- ================= HERO ================= -->
   <section class="hero" id="top">
-    <div class="hero-glow" aria-hidden="true"></div>
-    <div class="container hero-grid">
+    <div class="container hero-inner">
 
-      <div class="hero-copy">
-        <p class="eyebrow reveal" data-reveal>
-          <span class="eyebrow-dot" aria-hidden="true"></span>
-          Estudante de Análise e Desenvolvimento de Sistemas
-        </p>
+      <p class="status-pill reveal" data-reveal>
+        <span class="status-dot" aria-hidden="true"></span>
+        Disponível para estágio em Dados &amp; TI
+      </p>
 
-        <h1 class="hero-title">
-          <span class="reveal-line"><span class="reveal-word">Transformo</span></span>
-          <span class="reveal-line"><span class="reveal-word">dados</span> <span class="reveal-word">em</span></span>
-          <span class="reveal-line"><span class="reveal-word accent-text">decisões.</span></span>
-        </h1>
+      <h1 class="hero-title reveal" data-reveal>
+        <span class="line">Dados mais claros</span>
+        <em class="line">para decisões melhores<span class="accent">.</span></em>
+      </h1>
 
-        <p class="hero-sub reveal" data-reveal>
-          Sou João Pedro, estudante de ADS em Salvador (BA), buscando estágio em
-          <strong>Análise de Dados</strong> ou <strong>TI</strong>. Uso Python, SQL e Power BI
-          para transformar planilhas soltas em relatórios, dashboards e automações
-          que realmente ajudam alguém a decidir.
-        </p>
+      <p class="hero-sub reveal" data-reveal>
+        Sou <strong>João Pedro</strong>, estudante de Análise e Desenvolvimento de Sistemas em Salvador.
+        Transformo planilhas soltas em relatórios, dashboards e automações — tudo num lugar só.
+      </p>
 
-        <div class="hero-actions reveal" data-reveal>
-          <a href="#projetos" class="btn btn-primary magnetic">
-            <span>Ver projetos</span>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
-          <a href="#contato" class="btn btn-ghost magnetic">
-            <span>Entrar em contato</span>
-          </a>
-        </div>
-
-        <dl class="hero-stats reveal" data-reveal>
-          <div>
-            <dt>Ferramentas principais</dt>
-            <dd>Python · SQL · Power BI</dd>
-          </div>
-          <div>
-            <dt>Projetos pessoais</dt>
-            <dd data-counter="3">3</dd>
-          </div>
-          <div>
-            <dt>Base</dt>
-            <dd>Salvador — BA</dd>
-          </div>
-        </dl>
+      <div class="hero-cta reveal" data-reveal>
+        <a href="#projetos" class="btn btn-ink magnetic">
+          <span>Ver projetos</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#contato" class="btn btn-ghost magnetic">
+          <span class="btn-dot" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg></span>
+          <span>Entrar em contato</span>
+        </a>
       </div>
 
-      <div class="hero-visual reveal" data-reveal>
-        <div class="data-card">
-          <div class="data-card-head">
-            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
-            <span class="data-card-title">consulta.sql</span>
-          </div>
-          <pre class="data-card-code" id="typeCode" aria-hidden="true"></pre>
-          <div class="data-card-chart" aria-hidden="true">
-            <div class="bar" style="--h:38%"></div>
-            <div class="bar" style="--h:62%"></div>
-            <div class="bar" style="--h:48%"></div>
-            <div class="bar" style="--h:81%"></div>
-            <div class="bar" style="--h:57%"></div>
-            <div class="bar" style="--h:94%"></div>
-            <div class="bar" style="--h:70%"></div>
-          </div>
-        </div>
-        <div class="float-chip chip-1" aria-hidden="true">
-          <span class="chip-label">status</span>
-          <span class="chip-value">disponível p/ estágio</span>
-        </div>
-        <div class="float-chip chip-2" aria-hidden="true">
-          <span class="chip-label">stack</span>
-          <span class="chip-value">Python · Power BI</span>
-        </div>
-      </div>
+      <!-- Selo giratório (Mindly: "A more focused you") -->
+      <a href="#contato" class="hire-badge" aria-label="Disponível para estágio — ir para contato">
+        <svg viewBox="0 0 120 120" class="hire-badge-ring" aria-hidden="true">
+          <defs><path id="badgeCircle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+          <text><textPath href="#badgeCircle" textLength="272" lengthAdjust="spacing">Contrate • Estágio em dados • 2026 •</textPath></text>
+        </svg>
+        <svg class="hire-badge-star" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0z"/></svg>
+      </a>
 
+      <!-- Palco: retrato + anel de painéis + cartões flutuantes -->
+      <div class="hero-stage" id="heroStage">
+
+        <svg class="hero-lines" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M100 30 C 100 300, 230 360, 330 330"/>
+          <path d="M900 175 C 900 400, 800 430, 690 400"/>
+        </svg>
+
+        <article class="float-card float-card--left reveal" data-reveal style="--depth:6">
+          <span class="float-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>
+          </span>
+          <h2 class="float-title">Planilhas soltas viram progresso.</h2>
+          <p class="float-sub">Tratar, consultar e visualizar até virar decisão.</p>
+        </article>
+
+        <article class="float-card float-card--right reveal" data-reveal style="--depth:6">
+          <ul class="avatar-stack" aria-label="Canais de contato">
+            <li><a href="https://www.linkedin.com/in/joaopedroo87k/" target="_blank" rel="noopener" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+            </a></li>
+            <li><a href="https://github.com/Jotap87k" target="_blank" rel="noopener" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .32.21.7.82.58A12 12 0 0 0 12 .3"/></svg>
+            </a></li>
+            <li><a href="https://wa.me/5571984835051" target="_blank" rel="noopener" aria-label="WhatsApp">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-3.9A8.5 8.5 0 1 1 8 19.6z"/></svg>
+            </a></li>
+            <li class="avatar-plus"><a href="mailto:joaopedrotrabalho87k@gmail.com" aria-label="E-mail">+</a></li>
+          </ul>
+          <h2 class="float-title">Vamos conversar onde preferir.</h2>
+          <p class="float-sub">LinkedIn, GitHub, WhatsApp ou e-mail.</p>
+        </article>
+
+        <div class="portrait reveal" data-reveal>
+
+          <!-- Anel 3D: os cartões são gerados pelo script.js (dados em RING_SKILLS) -->
+          <div class="ring ring--back" aria-hidden="true">
+            <div class="ring-plane"></div>
+          </div>
+
+          <div class="portrait-frame">
+            <img src="assets/img/avatar.png" alt="Foto de João Pedro Gonzaga de Assis" class="portrait-img" fetchpriority="high">
+          </div>
+
+          <div class="ring ring--front" aria-hidden="true">
+            <div class="ring-plane"></div>
+          </div>
+
+          <a href="#servicos" class="scroll-cue" aria-label="Rolar para a próxima seção">
+            <span class="mouse" aria-hidden="true"><i></i></span>
+            Role para explorar
+          </a>
+        </div>
+
+        <div class="hero-foot hero-foot--left reveal" data-reveal>
+          <span class="foot-rule" aria-hidden="true"></span>
+          <p><b><span data-counter="3">3</span> projetos no ar.</b><br>Do bot de WhatsApp com IA ao SaaS financeiro.</p>
+          <ul class="thumb-stack" aria-hidden="true">
+            <li><img src="assets/img/claria.png" alt=""></li>
+            <li><img src="assets/img/contaae.png" alt=""></li>
+            <li><img src="assets/img/analisepr.png" alt=""></li>
+            <li class="thumb-plus">+</li>
+          </ul>
+        </div>
+
+        <div class="hero-foot hero-foot--right reveal" data-reveal>
+          <svg class="foot-star" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0z"/></svg>
+          <p><span class="foot-rule" aria-hidden="true"></span>Menos planilha solta.<br>Mais clareza.</p>
+        </div>
+
+      </div>
     </div>
+  </section>
 
-    <div class="scroll-cue" aria-hidden="true"><span></span></div>
+  <!-- ================= FAIXA (marquee) ================= -->
+  <div class="band" aria-hidden="true">
+    <div class="band-track">
+      <div class="band-group">
+        <span>Análise de dados</span><i class="band-star"></i>
+        <em>Dashboards Power BI</em><i class="band-star"></i>
+        <span>Python</span><i class="band-star"></i>
+        <em>SQL</em><i class="band-star"></i>
+        <span>Automação</span><i class="band-star"></i>
+        <em>APIs &amp; bots</em><i class="band-star"></i>
+      </div>
+      <div class="band-group">
+        <span>Análise de dados</span><i class="band-star"></i>
+        <em>Dashboards Power BI</em><i class="band-star"></i>
+        <span>Python</span><i class="band-star"></i>
+        <em>SQL</em><i class="band-star"></i>
+        <span>Automação</span><i class="band-star"></i>
+        <em>APIs &amp; bots</em><i class="band-star"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SERVIÇOS ================= -->
+  <section class="section" id="servicos">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <span class="watermark" aria-hidden="true">Serviços</span>
+        <div>
+          <p class="eyebrow reveal" data-reveal><span class="eyebrow-num">01</span><span class="eyebrow-rule"></span>Como posso ajudar</p>
+          <h2 class="section-title reveal" data-reveal>Dados que viram <em>decisão.</em></h2>
+        </div>
+        <a href="#contato" class="btn btn-ghost reveal" data-reveal>
+          <span class="btn-dot" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span>Falar sobre um projeto</span>
+        </a>
+      </div>
+
+      <ol class="services">
+        <li class="service reveal is-open" data-reveal>
+          <button class="service-head" type="button" aria-expanded="true" aria-controls="svc-1" id="svc-1-btn">
+            <span class="service-num">01</span>
+            <span class="service-title">Análise de dados</span>
+            <span class="service-hint">Python · SQL</span>
+            <span class="service-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          </button>
+          <div class="service-body" id="svc-1" role="region" aria-labelledby="svc-1-btn">
+            <div class="service-body-inner">
+              <p>Tratamento, limpeza e exploração de bases em Python e SQL para transformar dados soltos em respostas claras.</p>
+              <ul class="service-tags"><li>Python · Pandas</li><li>SQL</li><li>Limpeza de dados</li><li>Análise exploratória</li></ul>
+            </div>
+          </div>
+        </li>
+
+        <li class="service reveal" data-reveal>
+          <button class="service-head" type="button" aria-expanded="false" aria-controls="svc-2" id="svc-2-btn">
+            <span class="service-num">02</span>
+            <span class="service-title">Dashboards em Power BI</span>
+            <span class="service-hint">KPIs · Relatórios</span>
+            <span class="service-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          </button>
+          <div class="service-body" id="svc-2" role="region" aria-labelledby="svc-2-btn">
+            <div class="service-body-inner">
+              <p>Construção de painéis e relatórios interativos com KPIs pensados para quem vai usar o dado no dia a dia.</p>
+              <ul class="service-tags"><li>KPIs</li><li>Relatórios interativos</li><li>Extração de planilhas</li><li>Conferência de dados</li></ul>
+            </div>
+          </div>
+        </li>
+
+        <li class="service reveal" data-reveal>
+          <button class="service-head" type="button" aria-expanded="false" aria-controls="svc-3" id="svc-3-btn">
+            <span class="service-num">03</span>
+            <span class="service-title">Automação de processos</span>
+            <span class="service-hint">Bots · APIs</span>
+            <span class="service-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          </button>
+          <div class="service-body" id="svc-3" role="region" aria-labelledby="svc-3-btn">
+            <div class="service-body-inner">
+              <p>Scripts e bots (como automações via WhatsApp) para tirar tarefas repetitivas da rotina manual.</p>
+              <ul class="service-tags"><li>Bots de WhatsApp</li><li>Twilio · OpenAI</li><li>Google Agenda</li><li>Node.js</li></ul>
+            </div>
+          </div>
+        </li>
+
+        <li class="service reveal" data-reveal>
+          <button class="service-head" type="button" aria-expanded="false" aria-controls="svc-4" id="svc-4-btn">
+            <span class="service-num">04</span>
+            <span class="service-title">Suporte em TI</span>
+            <span class="service-hint">Lógica · Rotinas</span>
+            <span class="service-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          </button>
+          <div class="service-body" id="svc-4" role="region" aria-labelledby="svc-4-btn">
+            <div class="service-body-inner">
+              <p>Base sólida em lógica, organização de planilhas e rotinas administrativas para times de dados e operações.</p>
+              <ul class="service-tags"><li>Lógica</li><li>Planilhas</li><li>Rotinas administrativas</li><li>Organização</li></ul>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </div>
   </section>
 
   <!-- ================= SOBRE ================= -->
-  <section class="section" id="sobre">
+  <section class="section section--alt" id="sobre">
     <div class="container about-grid">
 
       <div class="about-visual reveal" data-reveal>
-        <div class="avatar-frame">
-          <img src="assets/img/avatar.jpg" alt="Foto de João Pedro Gonzaga de Assis" class="avatar-img">
+        <div class="about-photo">
+          <img src="assets/img/avatar.png" alt="Foto de João Pedro Gonzaga de Assis" loading="lazy">
+          <span class="about-photo-tag">JP — 2026</span>
         </div>
+        <span class="about-chip about-chip--1"><i aria-hidden="true"></i>Curiosidade por números</span>
+        <span class="about-chip about-chip--2"><i aria-hidden="true"></i>Disciplina técnica</span>
+        <span class="about-side" aria-hidden="true">Salvador — BA · 2026</span>
       </div>
 
       <div class="about-copy">
-        <p class="eyebrow reveal" data-reveal><span class="eyebrow-dot" aria-hidden="true"></span>Sobre mim</p>
-        <h2 class="section-title reveal" data-reveal>Curiosidade por números, disciplina de quem vem da técnica.</h2>
+        <span class="watermark watermark--left" aria-hidden="true">Sobre</span>
+        <p class="eyebrow reveal" data-reveal><span class="eyebrow-num">02</span><span class="eyebrow-rule"></span>Sobre mim</p>
+        <h2 class="section-title reveal" data-reveal>Quem é <em>João Pedro?</em></h2>
 
+        <p class="about-lead reveal" data-reveal>
+          Curiosidade por números, disciplina de quem vem da técnica.
+        </p>
         <p class="reveal" data-reveal>
           Comecei pelo Técnico em Mecatrônica no SENAI, onde aprendi a pensar em processos e
           lógica antes de escrever a primeira linha de código. Hoje curso Análise e Desenvolvimento
@@ -189,19 +369,27 @@
           <li>Boa organização e atenção a detalhes</li>
         </ul>
 
-        <div class="about-stats">
+        <dl class="about-stats">
           <div class="about-stat reveal" data-reveal>
-            <span class="about-stat-num" data-counter="3">3</span>
-            <span class="about-stat-label">projetos pessoais</span>
+            <dt>Projetos pessoais</dt>
+            <dd data-counter="3">3</dd>
           </div>
           <div class="about-stat reveal" data-reveal>
-            <span class="about-stat-num" data-counter="3">3</span>
-            <span class="about-stat-label">trilhas de formação</span>
+            <dt>Trilhas de formação</dt>
+            <dd data-counter="3">3</dd>
           </div>
           <div class="about-stat reveal" data-reveal>
-            <span class="about-stat-num" data-counter="2022">2022</span>
-            <span class="about-stat-label">início na área técnica</span>
+            <dt>Início na área técnica</dt>
+            <dd data-counter="2022">2022</dd>
           </div>
+        </dl>
+
+        <div class="about-actions reveal" data-reveal>
+          <a href="https://www.linkedin.com/in/joaopedroo87k/" target="_blank" rel="noopener" class="btn btn-ink">
+            <span>Ver LinkedIn</span>
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <span class="about-sign">João Pedro G. de Assis</span>
         </div>
       </div>
 
@@ -209,78 +397,107 @@
   </section>
 
   <!-- ================= PROJETOS ================= -->
-  <section class="section section-alt" id="projetos">
+  <section class="section" id="projetos">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow reveal" data-reveal><span class="eyebrow-dot" aria-hidden="true"></span>Projetos</p>
-        <h2 class="section-title reveal" data-reveal>Projetos pessoais</h2>
+      <div class="section-head section-head--split">
+        <span class="watermark" aria-hidden="true">Projetos</span>
+        <div>
+          <p class="eyebrow reveal" data-reveal><span class="eyebrow-num">03</span><span class="eyebrow-rule"></span>Projetos</p>
+          <h2 class="section-title reveal" data-reveal>Projetos <em>no ar.</em></h2>
+        </div>
         <p class="section-lead reveal" data-reveal>
-          Estudos práticos que venho construindo fora da sala de aula — cada um focado em
-          resolver um problema real de dados ou automação.
+          Estudos práticos construídos fora da sala de aula — cada um resolve um problema real de dados ou automação.
         </p>
       </div>
 
-      <div class="projects-grid">
+      <div class="projects">
 
-        <article class="project-card project-card--feature reveal" data-reveal>
-          <div class="project-visual" aria-hidden="true">
-            <img src="assets/img/claria.png" alt="Print do projeto Claria" class="mock">
-          </div>
+        <article class="project project--feature reveal" data-reveal>
+          <a class="window" href="https://bot-clinica-nsgh.onrender.com/" target="_blank" rel="noopener" aria-label="Abrir o projeto Clar ia">
+            <div class="window-bar" aria-hidden="true">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="window-url">bot-clinica-nsgh.onrender.com</span>
+              <span class="window-live"><i></i>no ar</span>
+            </div>
+            <div class="window-shot">
+              <img src="assets/img/claria.png" alt="Print do projeto Clar ia" loading="lazy">
+            </div>
+          </a>
           <div class="project-body">
             <div class="project-meta">
-              <span class="tag">Automação</span>
-              <span class="project-cat"></span>
+              <span class="project-index">01 / 03</span>
+              <span class="tag">Automação · SaaS</span>
+              <span class="project-year"><i aria-hidden="true"></i>Destaque</span>
             </div>
-            <h3>Clar ia</h3>
+            <h3>Clar <em>ia</em></h3>
             <p>Sistema SaaS de atendimento automatizado para clínicas via WhatsApp. A IA entende linguagem natural,
-               conduz o fluxo de agendamento completo e responde dúvidas sem parecer um robô engessado — tudo sincronizado
-                em tempo real com o Google Agenda e acompanhado por um painel web de gestão.</p>
-            <div class="project-stack">
-              <span>Node.js + Express</span><span>SQLite</span><span>Twilio API</span><span>HTML5 + CSS3 + JS</span><span>Render.com</span>
-            </div>
-            <div class="project-links">
-              <a href="https://bot-clinica-nsgh.onrender.com/" target="_blank" rel="noopener" class="project-link">Ver projeto <span>↗</span></a>
-            </div>
+              conduz o fluxo de agendamento completo e responde dúvidas sem parecer um robô engessado — tudo sincronizado
+              em tempo real com o Google Agenda e acompanhado por um painel web de gestão.</p>
+            <ul class="project-stack">
+              <li>Node.js + Express</li><li>SQLite</li><li>Twilio API</li><li>HTML5 + CSS3 + JS</li><li>Render.com</li>
+            </ul>
+            <a href="https://bot-clinica-nsgh.onrender.com/" target="_blank" rel="noopener" class="project-link">
+              Ver projeto
+              <span class="link-arrow" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </a>
           </div>
         </article>
 
-        <article class="project-card reveal" data-reveal>
-          <div class="project-visual" aria-hidden="true">
-            <img src="assets/img/contaae.png" alt="Print do projeto Contaae" class="mock mock-contaae">
-          </div>
+        <article class="project reveal" data-reveal>
+          <a class="window" href="https://contaae-v1.vercel.app/dashboard" target="_blank" rel="noopener" aria-label="Abrir o SaaS de Gestão Financeira">
+            <div class="window-bar" aria-hidden="true">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="window-url">contaae-v1.vercel.app</span>
+              <span class="window-live"><i></i>no ar</span>
+            </div>
+            <div class="window-shot">
+              <img src="assets/img/contaae.png" alt="Print do projeto Contaae" class="shot-contaae" loading="lazy">
+            </div>
+          </a>
           <div class="project-body">
             <div class="project-meta">
-              <span class="tag">Plataforma Web</span>
+              <span class="project-index">02 / 03</span>
+              <span class="tag">Plataforma web</span>
             </div>
-            <h3>SaaS de Gestão Financeira</h3>
+            <h3>SaaS de gestão <em>financeira</em></h3>
             <p>Controle financeiro pessoal com lançamentos recorrentes, metas de economia e dashboards
               em tempo real, com assinaturas via Stripe.</p>
-            <div class="project-stack">
-              <span>TypeScript</span><span>Node.js + Express</span><span>PostgreSQL + Prisma</span><span>React + Vite</span><span>Stripe</span><span>Render + Vercel</span>
-            </div>
-            <div class="project-links">
-              <a href="https://contaae-v1.vercel.app/dashboard" target="_blank" rel="noopener" class="project-link">Ver projeto <span>↗</span></a>
-            </div>
+            <ul class="project-stack">
+              <li>TypeScript</li><li>Node.js + Express</li><li>PostgreSQL + Prisma</li><li>React + Vite</li><li>Stripe</li><li>Render + Vercel</li>
+            </ul>
+            <a href="https://contaae-v1.vercel.app/dashboard" target="_blank" rel="noopener" class="project-link">
+              Ver projeto
+              <span class="link-arrow" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </a>
           </div>
         </article>
 
-        <article class="project-card reveal" data-reveal>
-          <div class="project-visual" aria-hidden="true">
-            <img src="assets/img/analisepr.png" alt="Print do projeto de análise de dados com SQL" class="mock">
-          </div>
+        <article class="project reveal" data-reveal>
+          <a class="window" href="https://github.com/Jotap87k/analise-dados-sq" target="_blank" rel="noopener" aria-label="Abrir o projeto Análise de Dados com SQL">
+            <div class="window-bar" aria-hidden="true">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="window-url">github.com/Jotap87k</span>
+              <span class="window-live window-live--repo"><i></i>repo</span>
+            </div>
+            <div class="window-shot">
+              <img src="assets/img/analisepr.png" alt="Print do projeto de análise de dados com SQL" loading="lazy">
+            </div>
+          </a>
           <div class="project-body">
             <div class="project-meta">
+              <span class="project-index">03 / 03</span>
               <span class="tag">Dados</span>
             </div>
-            <h3>Análise de Dados com SQL</h3>
+            <h3>Análise de dados com <em>SQL</em></h3>
             <p>Consultas, tratamento e análise de grandes bases de dados para geração de
               insights, do <code>SELECT</code> ao <code>GROUP BY</code>.</p>
-            <div class="project-stack">
-              <span>SQL</span><span>Tratamento de dados</span><span>Insights</span>
-            </div>
-            <div class="project-links">
-              <a href="https://github.com/Jotap87k/analise-dados-sq" target="_blank" rel="noopener" class="project-link">Ver projeto <span>↗</span></a>
-            </div>
+            <ul class="project-stack">
+              <li>SQL</li><li>Tratamento de dados</li><li>Insights</li>
+            </ul>
+            <a href="https://github.com/Jotap87k/analise-dados-sq" target="_blank" rel="noopener" class="project-link">
+              Ver projeto
+              <span class="link-arrow" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </a>
           </div>
         </article>
 
@@ -289,18 +506,18 @@
   </section>
 
   <!-- ================= EXPERIÊNCIA + FORMAÇÃO ================= -->
-  <section class="section" id="experiencia">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow reveal" data-reveal><span class="eyebrow-dot" aria-hidden="true"></span>Trajetória</p>
-        <h2 class="section-title reveal" data-reveal>Experiência e formação</h2>
+  <section class="section section--alt" id="experiencia">
+    <div class="container exp-grid">
+      <div class="exp-head">
+        <p class="eyebrow reveal" data-reveal><span class="eyebrow-num">04</span><span class="eyebrow-rule"></span>Trajetória</p>
+        <h2 class="section-title reveal" data-reveal>Experiência e <em>formação.</em></h2>
+        <p class="section-lead reveal" data-reveal>Da mecatrônica aos dados: uma base técnica que hoje vira relatório, dashboard e automação.</p>
       </div>
 
       <ol class="timeline">
         <li class="timeline-item reveal" data-reveal>
-          <div class="timeline-dot" aria-hidden="true"></div>
+          <span class="timeline-date">2025 — atual</span>
           <div class="timeline-content">
-            <span class="timeline-date">2025 — atual</span>
             <h3>Jovem Aprendiz · Assistente Administrativo</h3>
             <span class="timeline-org">Segur Pro</span>
             <ul>
@@ -310,30 +527,28 @@
               <li>Suporte às rotinas administrativas e operacionais do setor</li>
             </ul>
           </div>
+          <span class="timeline-badge">Atual</span>
         </li>
 
         <li class="timeline-item reveal" data-reveal>
-          <div class="timeline-dot" aria-hidden="true"></div>
+          <span class="timeline-date">2025 — 2027</span>
           <div class="timeline-content">
-            <span class="timeline-date">2025 — 2027</span>
             <h3>Análise e Desenvolvimento de Sistemas</h3>
             <span class="timeline-org">UNIJORGE · cursando</span>
           </div>
         </li>
 
         <li class="timeline-item reveal" data-reveal>
-          <div class="timeline-dot" aria-hidden="true"></div>
+          <span class="timeline-date">2022 — 2024</span>
           <div class="timeline-content">
-            <span class="timeline-date">2022 — 2024</span>
             <h3>Técnico em Mecatrônica</h3>
             <span class="timeline-org">SENAI · Salvador — BA</span>
           </div>
         </li>
 
         <li class="timeline-item reveal" data-reveal>
-          <div class="timeline-dot" aria-hidden="true"></div>
+          <span class="timeline-date">2022 — 2024</span>
           <div class="timeline-content">
-            <span class="timeline-date">2022 — 2024</span>
             <h3>Ensino Médio</h3>
             <span class="timeline-org">Escola SESI Djalma Pessoa · Salvador — BA</span>
           </div>
@@ -343,165 +558,161 @@
   </section>
 
   <!-- ================= SKILLS ================= -->
-  <section class="section section-alt" id="skills">
+  <section class="section" id="skills">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow reveal" data-reveal><span class="eyebrow-dot" aria-hidden="true"></span>Skills</p>
-        <h2 class="section-title reveal" data-reveal>Ferramentas que uso no dia a dia</h2>
+        <span class="watermark" aria-hidden="true">Skills</span>
+        <p class="eyebrow reveal" data-reveal><span class="eyebrow-num">05</span><span class="eyebrow-rule"></span>Skills</p>
+        <h2 class="section-title reveal" data-reveal>Ferramentas do <em>dia a dia.</em></h2>
       </div>
 
       <div class="skills-grid">
-
-        <div class="skill-group reveal" data-reveal>
-          <h3>Dados</h3>
-          <div class="skill-bar">
-            <div class="skill-bar-head"><span>Python <small>(Pandas, NumPy, Matplotlib)</small></span></div>
-            <div class="skill-track"><div class="skill-fill" style="--p:78%"></div></div>
-          </div>
-          <div class="skill-bar">
-            <div class="skill-bar-head"><span>SQL <small>(SELECT, JOIN, WHERE, GROUP BY)</small></span></div>
-            <div class="skill-track"><div class="skill-fill" style="--p:74%"></div></div>
-          </div>
-          <div class="skill-bar">
-            <div class="skill-bar-head"><span>Power BI</span></div>
-            <div class="skill-track"><div class="skill-fill" style="--p:80%"></div></div>
-          </div>
-          <div class="skill-bar">
-            <div class="skill-bar-head"><span>Bancos de dados <small>(SQLite, modelagem relacional)</small></span></div>
-            <div class="skill-track"><div class="skill-fill" style="--p:70%"></div></div>
-          </div>
-        </div>
-
-        <div class="skill-group reveal" data-reveal>
-          <h3>Programação &amp; Backend</h3>
-          <div class="skill-bar">
-            <div class="skill-bar-head"><span>Lógica de programação</span></div>
-            <div class="skill-track"><div class="skill-fill" style="--p:75%"></div></div>
-          </div>
-          <div class="skill-bar">
-            <div class="skill-bar-head"><span>Node.js &amp; Express</span></div>
-            <div class="skill-track"><div class="skill-fill" style="--p:65%"></div></div>
-          </div>
-          <div class="skill-bar">
-            <div class="skill-bar-head"><span>HTML, CSS &amp; JavaScript</span></div>
-            <div class="skill-track"><div class="skill-fill" style="--p:60%"></div></div>
-          </div>
-          <div class="skill-bar">
-            <div class="skill-bar-head"><span>Integração de APIs <small>(Twilio, OpenAI, Google Calendar)</small></span></div>
-            <div class="skill-track"><div class="skill-fill" style="--p:68%"></div></div>
-          </div>
-          <div class="skill-bar">
-            <div class="skill-bar-head"><span>Git &amp; GitHub</span></div>
-            <div class="skill-track"><div class="skill-fill" style="--p:70%"></div></div>
-          </div>
-        </div>
-
-        <div class="skill-group skill-group--terminal reveal" data-reveal>
-          <h3>Idiomas</h3>
-          <div class="skill-bar">
-            <div class="skill-bar-head"><span>Inglês <small>(básico / intermediário)</small></span></div>
-            <div class="skill-track"><div class="skill-fill" style="--p:55%"></div></div>
-          </div>
-
-          <div class="mini-terminal" aria-hidden="true">
-            <div class="mini-terminal-head">
-              <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
-              <span>query.sql</span>
+        <div class="skills-list">
+          <div class="skill-group reveal" data-reveal>
+            <h3>Dados</h3>
+            <div class="skill-bar">
+              <div class="skill-bar-head"><span>Python <small>Pandas, NumPy, Matplotlib</small></span><b>78%</b></div>
+              <div class="skill-track"><div class="skill-fill" style="--p:78%"></div></div>
             </div>
-            <pre>SELECT nome, foco
-FROM candidato
-WHERE stack IN ('Python','SQL','Power BI')
-  AND disponibilidade = 'estágio';</pre>
+            <div class="skill-bar">
+              <div class="skill-bar-head"><span>SQL <small>SELECT, JOIN, WHERE, GROUP BY</small></span><b>74%</b></div>
+              <div class="skill-track"><div class="skill-fill" style="--p:74%"></div></div>
+            </div>
+            <div class="skill-bar">
+              <div class="skill-bar-head"><span>Power BI</span><b>80%</b></div>
+              <div class="skill-track"><div class="skill-fill" style="--p:80%"></div></div>
+            </div>
+            <div class="skill-bar">
+              <div class="skill-bar-head"><span>Bancos de dados <small>SQLite, modelagem relacional</small></span><b>70%</b></div>
+              <div class="skill-track"><div class="skill-fill" style="--p:70%"></div></div>
+            </div>
+          </div>
+
+          <div class="skill-group reveal" data-reveal>
+            <h3>Programação &amp; Backend</h3>
+            <div class="skill-bar">
+              <div class="skill-bar-head"><span>Lógica de programação</span><b>75%</b></div>
+              <div class="skill-track"><div class="skill-fill" style="--p:75%"></div></div>
+            </div>
+            <div class="skill-bar">
+              <div class="skill-bar-head"><span>Node.js &amp; Express</span><b>65%</b></div>
+              <div class="skill-track"><div class="skill-fill" style="--p:65%"></div></div>
+            </div>
+            <div class="skill-bar">
+              <div class="skill-bar-head"><span>HTML, CSS &amp; JavaScript</span><b>60%</b></div>
+              <div class="skill-track"><div class="skill-fill" style="--p:60%"></div></div>
+            </div>
+            <div class="skill-bar">
+              <div class="skill-bar-head"><span>Integração de APIs <small>Twilio, OpenAI, Google Calendar</small></span><b>68%</b></div>
+              <div class="skill-track"><div class="skill-fill" style="--p:68%"></div></div>
+            </div>
+            <div class="skill-bar">
+              <div class="skill-bar-head"><span>Git &amp; GitHub</span><b>70%</b></div>
+              <div class="skill-track"><div class="skill-fill" style="--p:70%"></div></div>
+            </div>
+          </div>
+
+          <div class="skill-group reveal" data-reveal>
+            <h3>Idiomas</h3>
+            <div class="skill-bar">
+              <div class="skill-bar-head"><span>Inglês <small>intermediário</small></span><b>55%</b></div>
+              <div class="skill-track"><div class="skill-fill" style="--p:55%"></div></div>
+            </div>
           </div>
         </div>
 
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= SERVIÇOS ================= -->
-  <section class="section" id="servicos">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow reveal" data-reveal><span class="eyebrow-dot" aria-hidden="true"></span>Como posso ajudar</p>
-        <h2 class="section-title reveal" data-reveal>O que eu posso oferecer</h2>
-      </div>
-
-      <div class="services-grid">
-        <div class="service-card reveal" data-reveal>
-          <h3>Análise de dados</h3>
-          <p>Tratamento, limpeza e exploração de bases em Python e SQL para transformar
-            dados soltos em respostas claras.</p>
-        </div>
-        <div class="service-card reveal" data-reveal>
-          <h3>Dashboards em Power BI</h3>
-          <p>Construção de painéis e relatórios interativos com KPIs pensados para quem
-            vai usar o dado no dia a dia.</p>
-        </div>
-        <div class="service-card reveal" data-reveal>
-          <h3>Automação de processos</h3>
-          <p>Scripts e bots (como automações via WhatsApp) para tirar tarefas repetitivas
-            da rotina manual.</p>
-        </div>
-        <div class="service-card reveal" data-reveal>
-          <h3>Suporte em TI</h3>
-          <p>Base sólida em lógica, organização de planilhas e rotinas administrativas
-            para times de dados e operações.</p>
+        <!-- Janela de código (Resend — sempre escura, nos dois temas) -->
+        <div class="code-col">
+          <div class="code-window reveal" data-reveal>
+            <div class="window-bar">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <div class="code-tabs" role="tablist" aria-label="Exemplos de código">
+                <button class="code-tab is-active" type="button" role="tab" aria-selected="true" data-tab="sql">consulta.sql</button>
+                <button class="code-tab" type="button" role="tab" aria-selected="false" data-tab="py">analise.py</button>
+              </div>
+              <span class="code-status"><i></i><span id="codeStatus">pronto</span></span>
+            </div>
+            <pre class="code-body" id="typeCode" aria-hidden="true"></pre>
+            <div class="code-chart" aria-hidden="true">
+              <div class="bar" style="--h:38%"></div>
+              <div class="bar" style="--h:62%"></div>
+              <div class="bar" style="--h:48%"></div>
+              <div class="bar" style="--h:81%"></div>
+              <div class="bar" style="--h:57%"></div>
+              <div class="bar bar--hi" style="--h:94%"></div>
+              <div class="bar" style="--h:70%"></div>
+            </div>
+            <ul class="code-log" aria-hidden="true">
+              <li><i class="ok"></i><span>Python</span><span>análise</span><b>78%</b></li>
+              <li><i class="info"></i><span>SQL</span><span>consultas</span><b>74%</b></li>
+              <li><i class="hi"></i><span>Power BI</span><span>KPIs</span><b>80%</b></li>
+            </ul>
+            <p class="code-foot"><span id="codeLines">4 linhas</span><span id="codeTime">0,04 s</span></p>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ================= CONTATO ================= -->
-  <section class="section contact-section" id="contato">
-    <div class="container">
-      <div class="contact-box reveal" data-reveal>
-        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Contato</p>
-        <h2 class="section-title">Tem uma vaga de estágio, um projeto de dados ou de automação — como um SaaS de atendimento automatizado? Vamos conversar.</h2>
-        <p class="section-lead">Respondo rápido por e-mail ou WhatsApp — pode chamar.</p>
-
-        <div class="contact-links">
-          <a href="mailto:joaopedrotrabalho87k@gmail.com" class="contact-link">
-            <span class="contact-link-label">E-mail</span>
-            <span class="contact-link-value">joaopedrotrabalho87k@gmail.com</span>
-          </a>
-          <a href="https://www.linkedin.com/in/joaopedroo87k/" target="_blank" rel="noopener" class="contact-link">
-            <span class="contact-link-label">LinkedIn</span>
-            <span class="contact-link-value">linkedin.com/in/joaopedroo87k</span>
-          </a>
-          <a href="https://wa.me/5571984835051" target="_blank" rel="noopener" class="contact-link">
-            <span class="contact-link-label">WhatsApp</span>
-            <span class="contact-link-value">(71) 98483-5051</span>
-          </a>
-          <a href="tel:+5571984835051" class="contact-link">
-            <span class="contact-link-label">Telefone</span>
-            <span class="contact-link-value">(71) 98483-5051</span>
-          </a>
-          <a href="https://github.com/Jotap87k" target="_blank" rel="noopener" class="contact-link">
-            <span class="contact-link-label">GitHub</span>
-            <span class="contact-link-value">github.com/Jotap87k</span>
-          </a>
-        </div>
-
-        <div class="contact-cta-row">
-          <a href="https://wa.me/5571984835051" target="_blank" rel="noopener" class="btn btn-primary magnetic contact-cta">
+  <section class="section section--alt contact-section" id="contato">
+    <div class="container contact-grid">
+      <div class="contact-copy">
+        <p class="eyebrow reveal" data-reveal><span class="eyebrow-num">06</span><span class="eyebrow-rule"></span>Contato</p>
+        <h2 class="contact-title reveal" data-reveal>Tem uma vaga ou um projeto? <em>Vamos conversar.</em></h2>
+        <p class="section-lead reveal" data-reveal>Estágio, projeto de dados ou de automação — como um SaaS de atendimento automatizado. Respondo rápido por e-mail ou WhatsApp.</p>
+        <div class="contact-cta-row reveal" data-reveal>
+          <a href="https://wa.me/5571984835051" target="_blank" rel="noopener" class="btn btn-ink magnetic">
             <span>Chamar no WhatsApp</span>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
-          <a href="mailto:joaopedrotrabalho87k@gmail.com" class="btn btn-ghost magnetic contact-cta">
+          <a href="mailto:joaopedrotrabalho87k@gmail.com" class="btn btn-ghost magnetic">
+            <span class="btn-dot" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg></span>
             <span>Enviar e-mail</span>
           </a>
         </div>
       </div>
+
+      <ul class="contact-links reveal" data-reveal>
+        <li><a href="mailto:joaopedrotrabalho87k@gmail.com" class="contact-link">
+          <span class="contact-link-label">E-mail</span>
+          <span class="contact-link-value">joaopedrotrabalho87k@gmail.com</span>
+          <span class="contact-link-arrow" aria-hidden="true">↗</span>
+        </a></li>
+        <li><a href="https://www.linkedin.com/in/joaopedroo87k/" target="_blank" rel="noopener" class="contact-link">
+          <span class="contact-link-label">LinkedIn</span>
+          <span class="contact-link-value">linkedin.com/in/joaopedroo87k</span>
+          <span class="contact-link-arrow" aria-hidden="true">↗</span>
+        </a></li>
+        <li><a href="https://wa.me/5571984835051" target="_blank" rel="noopener" class="contact-link">
+          <span class="contact-link-label">WhatsApp</span>
+          <span class="contact-link-value">(71) 98483-5051</span>
+          <span class="contact-link-arrow" aria-hidden="true">↗</span>
+        </a></li>
+        <li><a href="tel:+5571984835051" class="contact-link">
+          <span class="contact-link-label">Telefone</span>
+          <span class="contact-link-value">(71) 98483-5051</span>
+          <span class="contact-link-arrow" aria-hidden="true">↗</span>
+        </a></li>
+        <li><a href="https://github.com/Jotap87k" target="_blank" rel="noopener" class="contact-link">
+          <span class="contact-link-label">GitHub</span>
+          <span class="contact-link-value">github.com/Jotap87k</span>
+          <span class="contact-link-arrow" aria-hidden="true">↗</span>
+        </a></li>
+      </ul>
     </div>
   </section>
 
 </main>
 
 <footer class="footer">
-  <div class="container footer-inner">
-    <span>João Pedro Gonzaga de Assis</span>
-    <span>Salvador — BA · <span id="year"></span></span>
+  <div class="container">
+    <p class="footer-mark" aria-hidden="true">João <em>Pedro</em><sup>°</sup></p>
+    <div class="footer-inner">
+      <span>João Pedro Gonzaga de Assis</span>
+      <span>Salvador — BA · <span id="year"></span></span>
+      <a href="#top" class="footer-top">Voltar ao topo ↑</a>
+    </div>
   </div>
 </footer>
 
