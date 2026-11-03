@@ -42,13 +42,17 @@
 <!-- Barra de progresso de leitura -->
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
+<!-- Filtro de refração do vidro da nav (mapa gerado no script.js) -->
+<svg class="glass-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="liquidGlass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feImage id="liquidGlassMap" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="-28" xChannelSelector="R" yChannelSelector="B"/>
+  </filter>
+</svg>
+
 <!-- ================= NAV ================= -->
 <header class="nav-wrap" id="navWrap">
-  <nav class="nav container" aria-label="Navegação principal">
-    <a href="#top" class="brand" aria-label="João Pedro — ir para o início">
-      João Pedro<sup class="brand-mark" aria-hidden="true">°</sup>
-    </a>
-
+  <nav class="nav" aria-label="Navegação principal">
     <ul class="nav-pill" id="navPill">
       <li class="nav-indicator" aria-hidden="true"></li>
       <li><a href="#servicos">Serviços</a></li>
@@ -92,12 +96,9 @@
   </div>
 </div>
 
-<!-- Rótulo vertical na borda (Oryzo: "ORYZO 1-MODEL") -->
-<p class="side-label" aria-hidden="true">João Pedro <i></i> Dados &amp; TI <i></i> Portfólio 2026</p>
-
 <!-- Indicador de seções (Joker: 01 · ◉ · • · • · 07) -->
 <nav class="section-dots" aria-label="Seções da página">
-  <span class="sd-num" id="sdNum">01</span>
+  <span class="sd-num" id="sdNum">00</span>
   <ol id="sdList">
     <li><a href="#top" aria-label="Início"></a></li>
     <li><a href="#servicos" aria-label="Serviços"></a></li>
@@ -107,7 +108,7 @@
     <li><a href="#skills" aria-label="Skills"></a></li>
     <li><a href="#contato" aria-label="Contato"></a></li>
   </ol>
-  <span class="sd-num sd-num--end">07</span>
+  <span class="sd-num sd-num--end">06</span>
 </nav>
 
 <!-- Bolha que segue o cursor sobre os projetos -->
@@ -195,60 +196,17 @@
           </div>
 
           <div class="portrait-frame">
-            <img src="assets/img/avatar.png" alt="Foto de João Pedro Gonzaga de Assis" class="portrait-img" fetchpriority="high">
+            <img src="assets/img/avatar.jpeg" alt="Foto de João Pedro Gonzaga de Assis" class="portrait-img" fetchpriority="high">
           </div>
 
           <div class="ring ring--front" aria-hidden="true">
             <div class="ring-plane"></div>
           </div>
-
-          <a href="#servicos" class="scroll-cue" aria-label="Rolar para a próxima seção">
-            <span class="mouse" aria-hidden="true"><i></i></span>
-            Role para explorar
-          </a>
-        </div>
-
-        <div class="hero-foot hero-foot--left reveal" data-reveal>
-          <span class="foot-rule" aria-hidden="true"></span>
-          <p><b><span data-counter="3">3</span> projetos no ar.</b><br>Do bot de WhatsApp com IA ao SaaS financeiro.</p>
-          <ul class="thumb-stack" aria-hidden="true">
-            <li><img src="assets/img/claria.png" alt=""></li>
-            <li><img src="assets/img/contaae.png" alt=""></li>
-            <li><img src="assets/img/analisepr.png" alt=""></li>
-            <li class="thumb-plus">+</li>
-          </ul>
-        </div>
-
-        <div class="hero-foot hero-foot--right reveal" data-reveal>
-          <svg class="foot-star" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0z"/></svg>
-          <p><span class="foot-rule" aria-hidden="true"></span>Menos planilha solta.<br>Mais clareza.</p>
         </div>
 
       </div>
     </div>
   </section>
-
-  <!-- ================= FAIXA (marquee) ================= -->
-  <div class="band" aria-hidden="true">
-    <div class="band-track">
-      <div class="band-group">
-        <span>Análise de dados</span><i class="band-star"></i>
-        <em>Dashboards Power BI</em><i class="band-star"></i>
-        <span>Python</span><i class="band-star"></i>
-        <em>SQL</em><i class="band-star"></i>
-        <span>Automação</span><i class="band-star"></i>
-        <em>APIs &amp; bots</em><i class="band-star"></i>
-      </div>
-      <div class="band-group">
-        <span>Análise de dados</span><i class="band-star"></i>
-        <em>Dashboards Power BI</em><i class="band-star"></i>
-        <span>Python</span><i class="band-star"></i>
-        <em>SQL</em><i class="band-star"></i>
-        <span>Automação</span><i class="band-star"></i>
-        <em>APIs &amp; bots</em><i class="band-star"></i>
-      </div>
-    </div>
-  </div>
 
   <!-- ================= SERVIÇOS ================= -->
   <section class="section" id="servicos">
@@ -335,12 +293,8 @@
 
       <div class="about-visual reveal" data-reveal>
         <div class="about-photo">
-          <img src="assets/img/avatar.png" alt="Foto de João Pedro Gonzaga de Assis" loading="lazy">
-          <span class="about-photo-tag">JP — 2026</span>
+          <img src="assets/img/avatar.jpeg" alt="Foto de João Pedro Gonzaga de Assis" loading="lazy">
         </div>
-        <span class="about-chip about-chip--1"><i aria-hidden="true"></i>Curiosidade por números</span>
-        <span class="about-chip about-chip--2"><i aria-hidden="true"></i>Disciplina técnica</span>
-        <span class="about-side" aria-hidden="true">Salvador — BA · 2026</span>
       </div>
 
       <div class="about-copy">
@@ -405,22 +359,17 @@
           <p class="eyebrow reveal" data-reveal><span class="eyebrow-num">03</span><span class="eyebrow-rule"></span>Projetos</p>
           <h2 class="section-title reveal" data-reveal>Projetos <em>no ar.</em></h2>
         </div>
-        <p class="section-lead reveal" data-reveal>
-          Estudos práticos construídos fora da sala de aula — cada um resolve um problema real de dados ou automação.
-        </p>
       </div>
 
       <div class="projects">
 
         <article class="project project--feature reveal" data-reveal>
-          <a class="window" href="https://bot-clinica-nsgh.onrender.com/" target="_blank" rel="noopener" aria-label="Abrir o projeto Clar ia">
+          <a class="window" href="https://bot-clinica-nsgh.onrender.com/" target="_blank" rel="noopener" aria-label="Abrir o projeto Clar IA">
             <div class="window-bar" aria-hidden="true">
               <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-              <span class="window-url">bot-clinica-nsgh.onrender.com</span>
-              <span class="window-live"><i></i>no ar</span>
             </div>
             <div class="window-shot">
-              <img src="assets/img/claria.png" alt="Print do projeto Clar ia" loading="lazy">
+              <img src="assets/img/claria.jpg" alt="Print do projeto Clar IA" loading="lazy">
             </div>
           </a>
           <div class="project-body">
@@ -429,7 +378,7 @@
               <span class="tag">Automação · SaaS</span>
               <span class="project-year"><i aria-hidden="true"></i>Destaque</span>
             </div>
-            <h3>Clar <em>ia</em></h3>
+            <h3>Clar<em>ia</em></h3>
             <p>Sistema SaaS de atendimento automatizado para clínicas via WhatsApp. A IA entende linguagem natural,
               conduz o fluxo de agendamento completo e responde dúvidas sem parecer um robô engessado — tudo sincronizado
               em tempo real com o Google Agenda e acompanhado por um painel web de gestão.</p>
@@ -447,8 +396,6 @@
           <a class="window" href="https://contaae-v1.vercel.app/dashboard" target="_blank" rel="noopener" aria-label="Abrir o SaaS de Gestão Financeira">
             <div class="window-bar" aria-hidden="true">
               <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-              <span class="window-url">contaae-v1.vercel.app</span>
-              <span class="window-live"><i></i>no ar</span>
             </div>
             <div class="window-shot">
               <img src="assets/img/contaae.png" alt="Print do projeto Contaae" class="shot-contaae" loading="lazy">
@@ -476,8 +423,6 @@
           <a class="window" href="https://github.com/Jotap87k/analise-dados-sq" target="_blank" rel="noopener" aria-label="Abrir o projeto Análise de Dados com SQL">
             <div class="window-bar" aria-hidden="true">
               <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-              <span class="window-url">github.com/Jotap87k</span>
-              <span class="window-live window-live--repo"><i></i>repo</span>
             </div>
             <div class="window-shot">
               <img src="assets/img/analisepr.png" alt="Print do projeto de análise de dados com SQL" loading="lazy">
@@ -536,6 +481,7 @@
             <h3>Análise e Desenvolvimento de Sistemas</h3>
             <span class="timeline-org">UNIJORGE · cursando</span>
           </div>
+          <span class="timeline-badge">Atual</span>
         </li>
 
         <li class="timeline-item reveal" data-reveal>
@@ -544,6 +490,7 @@
             <h3>Técnico em Mecatrônica</h3>
             <span class="timeline-org">SENAI · Salvador — BA</span>
           </div>
+          <span class="timeline-badge">Concluído</span>
         </li>
 
         <li class="timeline-item reveal" data-reveal>
@@ -552,6 +499,7 @@
             <h3>Ensino Médio</h3>
             <span class="timeline-org">Escola SESI Djalma Pessoa · Salvador — BA</span>
           </div>
+          <span class="timeline-badge">Concluído</span>
         </li>
       </ol>
     </div>
@@ -689,11 +637,6 @@
           <span class="contact-link-value">(71) 98483-5051</span>
           <span class="contact-link-arrow" aria-hidden="true">↗</span>
         </a></li>
-        <li><a href="tel:+5571984835051" class="contact-link">
-          <span class="contact-link-label">Telefone</span>
-          <span class="contact-link-value">(71) 98483-5051</span>
-          <span class="contact-link-arrow" aria-hidden="true">↗</span>
-        </a></li>
         <li><a href="https://github.com/Jotap87k" target="_blank" rel="noopener" class="contact-link">
           <span class="contact-link-label">GitHub</span>
           <span class="contact-link-value">github.com/Jotap87k</span>
@@ -704,17 +647,6 @@
   </section>
 
 </main>
-
-<footer class="footer">
-  <div class="container">
-    <p class="footer-mark" aria-hidden="true">João <em>Pedro</em><sup>°</sup></p>
-    <div class="footer-inner">
-      <span>João Pedro Gonzaga de Assis</span>
-      <span>Salvador — BA · <span id="year"></span></span>
-      <a href="#top" class="footer-top">Voltar ao topo ↑</a>
-    </div>
-  </div>
-</footer>
 
 <script src="script.js"></script>
 </body>

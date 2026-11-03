@@ -99,6 +99,43 @@
   window.addEventListener("scroll", onScroll, { passive: true });
 
   /* ---------------------------------------------------------
+     Nav: vidro com refração nas bordas (estilo Liquid Glass)
+     Só o Chromium aceita filtro SVG em backdrop-filter; nos outros
+     navegadores fica o vidro simples definido no CSS.
+  --------------------------------------------------------- */
+  const glassNav = document.querySelector(".nav");
+  const glassMap = document.getElementById("liquidGlassMap");
+  const isChromium = !!(navigator.userAgentData &&
+    navigator.userAgentData.brands.some((b) => b.brand === "Chromium"));
+
+  if (glassNav && glassMap && isChromium) {
+    const buildGlassMap = () => {
+      const w = Math.round(glassNav.offsetWidth);
+      const h = Math.round(glassNav.offsetHeight);
+      if (!w || !h) return;
+      const r = h / 2;
+      const edge = Math.min(14, h * 0.28);
+      // vermelho = deslocamento X, azul = deslocamento Y, cinza 50% no miolo = sem distorção
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+        <defs>
+          <linearGradient id="gx" x1="100%" y1="0%" x2="0%" y2="0%"><stop offset="0%" stop-color="#000"/><stop offset="100%" stop-color="#f00"/></linearGradient>
+          <linearGradient id="gy" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#000"/><stop offset="100%" stop-color="#00f"/></linearGradient>
+        </defs>
+        <rect width="${w}" height="${h}" fill="#000"/>
+        <rect width="${w}" height="${h}" rx="${r}" fill="url(#gx)"/>
+        <rect width="${w}" height="${h}" rx="${r}" fill="url(#gy)" style="mix-blend-mode:difference"/>
+        <rect x="${edge}" y="${edge}" width="${w - edge * 2}" height="${h - edge * 2}" rx="${r - edge}" fill="hsl(0 0% 50% / 0.95)" style="filter:blur(${edge / 2}px)"/>
+      </svg>`;
+      glassMap.setAttribute("width", w);
+      glassMap.setAttribute("height", h);
+      glassMap.setAttribute("href", "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
+    };
+    buildGlassMap();
+    document.documentElement.classList.add("has-liquid-glass");
+    new ResizeObserver(buildGlassMap).observe(glassNav);
+  }
+
+  /* ---------------------------------------------------------
      Menu mobile
   --------------------------------------------------------- */
   const navToggle = document.getElementById("navToggle");
@@ -141,7 +178,7 @@
   window.addEventListener("resize", () => moveIndicator(activeLink));
 
   /* ---------------------------------------------------------
-     Seção atual → link da nav + pontos laterais (01 … 07)
+     Seção atual → link da nav + pontos laterais (00 … 06)
   --------------------------------------------------------- */
   const sdNum = document.getElementById("sdNum");
   const dotLinks = Array.from(document.querySelectorAll("#sdList a"));
@@ -157,7 +194,7 @@
       if (i === index) a.setAttribute("aria-current", "true");
       else a.removeAttribute("aria-current");
     });
-    if (sdNum) sdNum.textContent = String(index + 1).padStart(2, "0");
+    if (sdNum) sdNum.textContent = String(index).padStart(2, "0");   // 00 = início; 01–06 = número da seção
 
     activeLink = navLinks.find((a) => a.getAttribute("href") === id) || null;
     navLinks.forEach((a) => a.classList.toggle("is-active", a === activeLink));
@@ -452,7 +489,7 @@
       card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
       calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     };
-    const DECOS = ["moon", "term", "peak", "glass"];
+    const DECOS = ["moon", "term", "peak", "sun"];
     const DECO_HTML = {
       term: '<code>&gt; SELECT insight;</code><span class="oc-bars"><i style="--h:40%"></i><i style="--h:70%"></i><i style="--h:52%"></i><i style="--h:92%"></i></span>',
     };
@@ -484,14 +521,22 @@
       return RING_SKILLS[0];
     };
 
-    const ringCount = () => (window.innerWidth < 700 ? 8 : window.innerWidth < 1180 ? 12 : 14);
+    // quantos cartões cabem sem um entrar no outro: a corda entre dois vizinhos
+    // precisa ser maior que a largura do cartão (156px, 0.78x no celular)
+    const CARD_W = 156;
+    const ringCount = () => {
+      const small = window.innerWidth < 700;
+      const w = CARD_W * (small ? 0.78 : 1) * 1.05;
+      const fit = Math.floor(Math.PI / Math.asin(Math.min(1, w / (2 * radius))));
+      return Math.max(6, Math.min(small ? 8 : 14, fit));
+    };
 
     const build = (n) => {
       slots.forEach((s) => s.el.remove());
       slots.length = 0;
       count = n;
       nextSkill = 0;
-      const decoCount = n >= 12 ? 4 : 3;
+      const decoCount = 0;                 // só cartões de skills, sem painéis decorativos
       const decoAt = new Set();
       for (let d = 0; d < decoCount; d++) decoAt.add(Math.round(((d + 0.5) * n) / decoCount) % n);
 
@@ -520,8 +565,7 @@
 
     const render = () => {
       const sway = parseFloat(getComputedStyle(portraitEl).getPropertyValue("--sway")) || 0;
-      const mx = parseFloat(heroStage.style.getPropertyValue("--mx")) || 0;
-      const tilt = sway + mx * 9;          // mesmo giro que o CSS aplica no plano
+      const tilt = sway;                   // mesmo giro que o CSS aplica no plano
       for (const s of slots) {
         const a = s.a + spin;
         const c = Math.cos((a + tilt) * RAD);
@@ -551,7 +595,7 @@
     let last = 0;
     let running = false;
     let speed = 1;
-    let targetSpeed = 1;
+    const targetSpeed = 1;
     let inView = true;
 
     const tick = (t) => {
@@ -583,10 +627,6 @@
       new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }).observe(heroEl);
     }
     document.addEventListener("visibilitychange", sync);
-    if (isFinePointer) {
-      heroEl.addEventListener("mouseenter", () => { targetSpeed = 0; });
-      heroEl.addEventListener("mouseleave", () => { targetSpeed = 1; });
-    }
 
     let resizeRaf = 0;
     window.addEventListener("resize", () => {
