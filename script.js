@@ -12,20 +12,23 @@
   --------------------------------------------------------- */
   const themeToggle = document.getElementById("themeToggle");
   const metaTheme = document.getElementById("metaTheme");
-  const THEME_COLORS = { light: "#f3f0ea", dark: "#100904" };
 
   const currentTheme = () => (root.getAttribute("data-theme") === "dark" ? "dark" : "light");
 
   const syncThemeUI = () => {
     const t = currentTheme();
-    if (metaTheme) metaTheme.setAttribute("content", THEME_COLORS[t]);
+    if (metaTheme) metaTheme.content = getComputedStyle(root).getPropertyValue('--bg').trim();
     if (themeToggle) {
       themeToggle.setAttribute("aria-checked", String(t === "dark"));
-      themeToggle.setAttribute("title", t === "dark" ? "Mudar para o modo claro" : "Mudar para o modo escuro");
+      themeToggle.setAttribute("title", t === "dark" ? tLang("Mudar para o modo claro", "Switch to light mode") : tLang("Mudar para o modo escuro", "Switch to dark mode"));
     }
   };
 
   const applyTheme = (t, save) => {
+    if (save) {
+      delete root.dataset.skin;
+      try { localStorage.removeItem('portfolioSkin'); } catch {}
+    }
     root.setAttribute("data-theme", t);
     if (save) {
       try { localStorage.setItem("theme", t); } catch (e) { /* modo privado */ }
@@ -34,6 +37,24 @@
   };
 
   syncThemeUI();
+
+  let previousTheme = currentTheme();
+  document.addEventListener('portfolio-skin', ({detail}) => {
+    if (!root.dataset.skin) previousTheme = currentTheme();
+    if (detail === 'reset') {
+      delete root.dataset.skin;
+      let saved;
+      try {
+        localStorage.removeItem('portfolioSkin');
+        saved = localStorage.getItem('theme');
+      } catch { saved = previousTheme; }
+      applyTheme(saved || (systemDark.matches ? 'dark' : 'light'), false);
+    } else {
+      root.dataset.skin = detail;
+      try { localStorage.setItem('portfolioSkin',detail); } catch {}
+      applyTheme('dark',false);
+    }
+  });
 
   if (themeToggle) {
     themeToggle.addEventListener("click", () => {
@@ -62,6 +83,7 @@
   // Se a pessoa nunca escolheu, acompanha o tema do sistema
   const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
   const followSystem = (e) => {
+    if (root.dataset.skin) return;
     let saved = null;
     try { saved = localStorage.getItem("theme"); } catch (err) {}
     if (saved !== "light" && saved !== "dark") applyTheme(e.matches ? "dark" : "light", false);
@@ -77,10 +99,21 @@
   /* ---------------------------------------------------------
      Página carregada (entrada da nav)
   --------------------------------------------------------- */
-  const markLoaded = () => document.body.classList.add("loaded");
-  if (document.readyState === "complete") markLoaded();
-  else window.addEventListener("load", markLoaded);
-  setTimeout(markLoaded, 1200); // garantia caso alguma imagem demore
+  document.querySelectorAll('.portrait-img, .about-photo img, .window-shot img').forEach(img => {
+    if (img.complete) return;
+    const frame = img.parentElement;
+    frame.classList.add('loading-image');
+    frame.setAttribute('aria-busy', 'true');
+    const finish = () => {
+      frame.classList.remove('loading-image');
+      frame.removeAttribute('aria-busy');
+    };
+    img.addEventListener('load', finish, {once:true});
+    img.addEventListener('error', finish, {once:true});
+  });
+  document.body.classList.add('loaded');
+  root.classList.remove('starting');
+  document.querySelectorAll('.hero [data-reveal]').forEach(el => el.classList.add('is-visible'));
 
   /* ---------------------------------------------------------
      Nav com fundo ao rolar + barra de progresso
@@ -143,7 +176,7 @@
 
   const setMenu = (open) => {
     navToggle.setAttribute("aria-expanded", String(open));
-    navToggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+    navToggle.setAttribute("aria-label", open ? tLang('Fechar menu','Close menu') : tLang('Abrir menu','Open menu'));
     mobileMenu.classList.toggle("is-open", open);
     document.body.style.overflow = open ? "hidden" : "";
   };
@@ -176,6 +209,7 @@
   });
   if (navPill) navPill.addEventListener("mouseleave", () => moveIndicator(activeLink));
   window.addEventListener("resize", () => moveIndicator(activeLink));
+  document.fonts?.addEventListener("loadingdone", () => moveIndicator(activeLink));
 
   /* ---------------------------------------------------------
      Seção atual → link da nav + pontos laterais (00 … 06)
@@ -236,7 +270,7 @@
   /* ---------------------------------------------------------
      Scroll reveal com stagger por seção
   --------------------------------------------------------- */
-  const revealEls = document.querySelectorAll("[data-reveal]");
+  const revealEls = document.querySelectorAll("[data-reveal]:not(.is-visible)");
 
   if (prefersReducedMotion || !("IntersectionObserver" in window)) {
     revealEls.forEach((el) => el.classList.add("is-visible"));
@@ -307,10 +341,10 @@
     const SNIPPETS = {
       sql: {
         code: [
-          "SELECT nome, foco",
-          "FROM candidato",
+          tLang("SELECT nome, foco", "SELECT name, focus"),
+          tLang("FROM candidato", "FROM candidate"),
           "WHERE stack IN ('Python','SQL','Power BI')",
-          "  AND objetivo = 'estágio em dados';",
+          tLang("  AND objetivo = 'estágio em dados';", "  AND goal = 'data internship';"),
         ].join("\n"),
         keywords: ["SELECT", "FROM", "WHERE", "IN", "AND", "GROUP", "BY", "ORDER", "JOIN"],
         bars: [38, 62, 48, 81, 57, 94, 70],
@@ -322,7 +356,7 @@
           "",
           "df = pd.read_csv('vendas.csv')",
           "kpi = df.groupby('mes')['receita'].sum()",
-          "print(kpi.tail(3))  # últimos 3 meses",
+          tLang("print(kpi.tail(3))  # últimos 3 meses", "print(kpi.tail(3))  # last 3 months"),
         ].join("\n"),
         keywords: ["import", "as", "from", "def", "return", "for", "in", "if"],
         bars: [52, 44, 66, 58, 77, 93, 71],
@@ -362,7 +396,7 @@
 
     const setBusy = (busy) => {
       if (statusWrap) statusWrap.classList.toggle("is-busy", busy);
-      if (statusEl) statusEl.textContent = busy ? "executando" : "pronto";
+      if (statusEl) statusEl.textContent = busy ? tLang("executando", "running") : tLang("pronto", "ready");
     };
 
     const run = (key) => {
@@ -370,7 +404,7 @@
       const id = ++runId;
       clearTimeout(timer);
       bars.forEach((b, i) => b.style.setProperty("--h", s.bars[i] + "%"));
-      if (linesEl) linesEl.textContent = s.code.split("\n").length + " linhas";
+      if (linesEl) linesEl.textContent = s.code.split("\n").length + tLang(" linhas", " lines");
       if (timeEl) timeEl.textContent = s.time;
 
       if (prefersReducedMotion) {
@@ -456,20 +490,20 @@
     const RING_SKILLS = [
       { n: "Python",        s: "Pandas, NumPy",  c: "lime",   i: "terminal" },
       { n: "SQL",           s: "JOIN, GROUP BY", c: "violet", i: "database" },
-      { n: "Power BI",      s: "KPIs e DAX",     c: "peach",  i: "bars" },
-      { n: "Excel",         s: "Planilhas",      c: "green",  i: "table" },
+      { n: "Power BI",      s: tLang("KPIs e DAX", "KPIs and DAX"),     c: "peach",  i: "bars" },
+      { n: "Excel",         s: tLang("Planilhas", "Spreadsheets"),      c: "green",  i: "table" },
       { n: "Node.js",       s: "Back-end",       c: "green",  i: "hexagon" },
       { n: "JavaScript",    s: "ES6+",           c: "peach",  i: "braces" },
       { n: "HTML/CSS",      s: "Layouts",        c: "blue",   i: "tags" },
-      { n: "Git/GitHub",    s: "Versionamento",  c: "violet", i: "branch" },
+      { n: "Git/GitHub",    s: tLang("Versionamento", "Version control"),  c: "violet", i: "branch" },
       { n: "APIs",          s: "Twilio, OpenAI", c: "blue",   i: "link" },
-      { n: "SQLite",        s: "Banco local",    c: "lime",   i: "file" },
-      { n: "PostgreSQL",    s: "Relacional",     c: "blue",   i: "server" },
-      { n: "Express",       s: "Rotas e API",    c: "peach",  i: "route" },
-      { n: "TypeScript",    s: "Tipagem",        c: "blue",   i: "type" },
+      { n: "SQLite",        s: tLang("Banco local", "Local database"),    c: "lime",   i: "file" },
+      { n: "PostgreSQL",    s: tLang("Relacional", "Relational"),     c: "blue",   i: "server" },
+      { n: "Express",       s: tLang("Rotas e API", "Routes and API"),    c: "peach",  i: "route" },
+      { n: "TypeScript",    s: tLang("Tipagem", "Typing"),        c: "blue",   i: "type" },
       { n: "React",         s: "Interfaces",     c: "violet", i: "layers" },
-      { n: "Stripe",        s: "Pagamentos",     c: "violet", i: "card" },
-      { n: "Google Agenda", s: "Agendamentos",   c: "lime",   i: "calendar" },
+      { n: "Stripe",        s: tLang("Pagamentos", "Payments"),     c: "violet", i: "card" },
+      { n: tLang("Google Agenda", "Google Calendar"), s: tLang("Agendamentos", "Appointments"),   c: "lime",   i: "calendar" },
     ];
     const RING_ICONS = {
       terminal: '<path d="M4 17l6-5-6-5M12 19h8"/>',
@@ -552,7 +586,7 @@
           slot.y = (i % 2 ? 18 : -22) + wave;
         } else {
           el.className = "panel panel--card";
-          slot.y = (i % 2 ? 36 : -36) + wave;
+          slot.y = wave * 0.65;
           fillSkill(slot, nextFreeSkill());
         }
         slots.push(slot);

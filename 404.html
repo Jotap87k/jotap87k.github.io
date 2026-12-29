@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>404 · João Pedro</title>
+<link rel="icon" type="image/svg+xml" href="/assets/jp.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;text-align:center;background:var(--base);color:var(--ink);font:16px/1.5 system-ui,sans-serif;--base:#dfe9df;--ink:#102f30;--accent:#006352;--wash:#99cebb}
+@media(prefers-color-scheme:dark){body:not(.light){--base:#0b161d;--ink:#e6f4f5;--accent:#5eead4;--wash:#195051}}
+body.dark{--base:#0b161d;--ink:#e6f4f5;--accent:#5eead4;--wash:#195051}
+main{width:100%;padding:30px 16px;background:radial-gradient(ellipse closest-side at 50% 35%,var(--wash),transparent)}
+.art{position:relative;width:min(600px,90vw,78vh);margin:auto}
+.art b{font:italic 700 min(29vw,25vh,190px)/1 Georgia,serif;color:var(--accent);opacity:.23;position:absolute;inset:24% 0 auto;letter-spacing:.04em}
+svg{position:relative;display:block;width:100%}
+h1{font:400 clamp(2rem,5vw,3.5rem)/1.1 Georgia,serif;letter-spacing:-.04em;margin:8px auto 14px}
+p{margin:0 auto 28px;max-width:40ch}
+a{display:inline-block;padding:13px 23px;border-radius:99px;background:var(--ink);color:var(--base);text-decoration:none;font-weight:600}
+a:hover{background:var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+ #lost{transform-origin:160px 160px;animation:look 4s ease-in-out infinite}
+ @keyframes look{25%{transform:rotate(9deg)}75%{transform:rotate(-10deg)}}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="art" aria-hidden="true">
+<b>404</b>
+<svg viewBox="-120 20 560 310" stroke-linejoin="round" stroke-linecap="round">
+<defs><linearGradient id="skin" x2=".3" y2="1"><stop stop-color="#dc976a"/><stop offset="1" stop-color="#aa593a"/></linearGradient><g id="athlete-head">
+          <path d="M148 149v22q12 13 24 0v-22" fill="#a45735"/>
+          <g fill="url(#skin)" stroke="#542f26" stroke-width="2">
+            <circle cx="115" cy="124" r="10"/><circle cx="205" cy="124" r="10"/>
+            <rect x="114" y="80" width="92" height="84" rx="39"/>
+          </g>
+          <path fill="#17161c" d="M115 122q-10-20-2-33-2-11 11-13 5-10 17-7 8-8 18-3 11-6 20 2 15-2 18 9 13 1 12 16 5 12-4 29l-6-22-8-9q-32 9-62 0l-8 10Z"/>
+          <path d="M130 110q6-5 14-2m32 0q8-3 14 2" fill="none" stroke="#301e1b" stroke-width="4"/>
+          <path d="M138 121v4m44-4v4" stroke="#241715" stroke-width="8"/>
+          <path d="M149 145q11-8 21 0" stroke="#562821" stroke-width="3" fill="none"/>
+        </g></defs>
+<path d="M-62 266Q-35 232 3 262T65 267M251 269Q298 289 310 244T380 208" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="5 10"/>
+<ellipse cx="160" cy="304" rx="87" ry="9" fill="#0002"/>
+<path d="M140 235l-4 56m44-56 4 56" stroke="#314751" stroke-width="28"/>
+<path d="M138 294h-18m62 0h18" stroke="#121824" stroke-width="19"/>
+<path d="M122 167q40-20 76 0l12 76H110Z" fill="#126c67"/>
+<path d="M120 180l-23 35m102-35 23 35" fill="none" stroke="#126c67" stroke-width="24"/>
+<use id="lost" href="#athlete-head"/>
+<path d="M91 195l47 10 43-13 48 7-8 63-43-8-42 14-45-12Z" fill="#fff4cf" stroke="#987f54" stroke-width="2"/>
+<path d="M138 205l-2 63m45-76-3 62" stroke="#ceb990" stroke-width="2"/>
+<path d="M115 238q33-33 49-7t35-15" stroke="#206d68" stroke-width="3" fill="none" stroke-dasharray="4 6"/>
+<circle cx="199" cy="216" r="6" fill="#d74243"/>
+<path d="M94 218v10m132-10v10" stroke="#c4764e" stroke-width="19"/>
+<text x="220" y="90" font-size="54" font-weight="bold" fill="var(--accent)">?</text>
+</svg>
+</div>
+<h1>Até eu me perdi por aqui.</h1>
+<p>Erro 404 · Essa página não foi encontrada.</p>
+<a href="/">← Voltar ao portfólio</a>
+</main>
+<script>
+const home=document.querySelector('a');
+const en=new URLSearchParams(location.search).get('lang')==='en';
+if(en){
+  document.documentElement.lang='en';
+  document.querySelector('h1').textContent='Even I got lost here.';
+  document.querySelector('p').textContent='Error 404 · Page not found.';
+  home.textContent='← Back to the portfolio';
+}
+const local=location.protocol==='file:';
+home.href=(local?'index.html':'/')+(en?'?lang=en':'');
+if(local)document.querySelector('link').href='assets/jp.svg';
+try{
+  const theme=localStorage.getItem('theme');
+  if(theme==='light'||theme==='dark')document.body.classList.add(theme);
+}catch{}
+</script>
+</body>
+</html>

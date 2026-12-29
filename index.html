@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>João Pedro Gonzaga — Análise de Dados & TI</title>
 <meta name="description" content="Portfólio de João Pedro Gonzaga de Assis, estudante de Análise e Desenvolvimento de Sistemas em Salvador, com foco em análise de dados, Python, SQL, Power BI e automação.">
-<meta name="theme-color" content="#f3f0ea" id="metaTheme">
+<meta name="theme-color" content="#dfe9df" id="metaTheme">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
@@ -22,18 +22,37 @@
       t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     }
     var d = document.documentElement;
+    try {
+      var skin = localStorage.getItem('portfolioSkin');
+      if (skin === 'vasco' || skin === 'bjj') {
+        d.dataset.skin = skin;
+        t = 'dark';
+      }
+      if (sessionStorage.getItem('languageTarget') === location.href) {
+        d.classList.add('language-entry');
+      }
+    } catch (e) {}
     d.setAttribute("data-theme", t);
-    d.classList.add("js");
+    d.classList.add("js", "starting");
+    // Limite de segurança para conexões lentas ou scripts indisponíveis.
+    setTimeout(function () {
+      if (d.classList.contains("starting")) {
+        d.classList.remove("starting");
+        d.classList.add("slow-start");
+      }
+    }, 3000);
   })();
 </script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23100904'/%3E%3Ctext x='16' y='21.5' font-family='Georgia' font-size='14' font-style='italic' fill='%23ffedd7' text-anchor='middle'%3EJP%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="assets/jp.svg" type="image/svg+xml">
 
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extras.css">
+<link rel="stylesheet" href="projects.css">
 </head>
 <body>
 
@@ -63,6 +82,7 @@
     </ul>
 
     <div class="nav-actions">
+      <button id="lang" lang="en">EN</button>
       <!-- Chave claro / escuro -->
       <button class="theme-switch" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Modo escuro">
         <span class="ts-knob" aria-hidden="true"></span>
@@ -312,9 +332,7 @@
           consultar e visualizar informação até ela virar uma decisão clara.
         </p>
         <p class="reveal" data-reveal>
-          Na Segur Pro, atuo como Jovem Aprendiz extraindo e organizando dados de dashboards em
-          Power BI, conferindo planilhas e apoiando a montagem de relatórios internos — na prática,
-          garantindo que os números que chegam até quem decide estejam certos.
+          Na Segur Pro, trabalhei como Jovem Aprendiz na área administrativa. Organizei dados do Power BI em planilhas do Excel e conferi os números usados nos relatórios das equipes.
         </p>
 
         <ul class="about-highlights reveal" data-reveal>
@@ -357,7 +375,7 @@
         <span class="watermark" aria-hidden="true">Projetos</span>
         <div>
           <p class="eyebrow reveal" data-reveal><span class="eyebrow-num">03</span><span class="eyebrow-rule"></span>Projetos</p>
-          <h2 class="section-title reveal" data-reveal>Projetos <em>no ar.</em></h2>
+          <h2 class="section-title reveal" data-reveal>Projetos <em>em destaque.</em></h2>
         </div>
       </div>
 
@@ -434,8 +452,8 @@
               <span class="tag">Dados</span>
             </div>
             <h3>Análise de dados com <em>SQL</em></h3>
-            <p>Consultas, tratamento e análise de grandes bases de dados para geração de
-              insights, do <code>SELECT</code> ao <code>GROUP BY</code>.</p>
+            <p>Tratamento e análise de vendas de uma loja virtual simulada,
+              do <code>SELECT</code> ao <code>GROUP BY</code>.</p>
             <ul class="project-stack">
               <li>SQL</li><li>Tratamento de dados</li><li>Insights</li>
             </ul>
@@ -456,50 +474,67 @@
       <div class="exp-head">
         <p class="eyebrow reveal" data-reveal><span class="eyebrow-num">04</span><span class="eyebrow-rule"></span>Trajetória</p>
         <h2 class="section-title reveal" data-reveal>Experiência e <em>formação.</em></h2>
-        <p class="section-lead reveal" data-reveal>Da mecatrônica aos dados: uma base técnica que hoje vira relatório, dashboard e automação.</p>
+        <p class="section-lead reveal" data-reveal>Comecei na mecatrônica, trabalhei com dados na Segur Pro e hoje curso Análise e Desenvolvimento de Sistemas.</p>
       </div>
 
       <ol class="timeline">
-        <li class="timeline-item reveal" data-reveal>
-          <span class="timeline-date">2025 — atual</span>
-          <div class="timeline-content">
-            <h3>Jovem Aprendiz · Assistente Administrativo</h3>
-            <span class="timeline-org">Segur Pro</span>
-            <ul>
-              <li>Extração e organização de planilhas a partir de dashboards no Power BI</li>
-              <li>Atualização e conferência de dados, garantindo consistência das informações</li>
-              <li>Apoio na elaboração de relatórios internos para as áreas administrativa e operacional</li>
-              <li>Suporte às rotinas administrativas e operacionais do setor</li>
-            </ul>
-          </div>
-          <span class="timeline-badge">Atual</span>
-        </li>
-
-        <li class="timeline-item reveal" data-reveal>
+        <li class="timeline-item ongoing">
           <span class="timeline-date">2025 — 2027</span>
+          <span class="timeline-node" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg>
+          </span>
           <div class="timeline-content">
+            <div class="timeline-meta">
+              <span class="timeline-org">UNIJORGE</span>
+              <span class="timeline-badge">Em curso</span>
+            </div>
             <h3>Análise e Desenvolvimento de Sistemas</h3>
-            <span class="timeline-org">UNIJORGE · cursando</span>
+            <p>Estou cursando ADS com foco em análise de dados e automação. A previsão de conclusão é 2027.</p>
           </div>
-          <span class="timeline-badge">Atual</span>
         </li>
 
-        <li class="timeline-item reveal" data-reveal>
-          <span class="timeline-date">2022 — 2024</span>
+        <li class="timeline-item">
+          <span class="timeline-date">Mai 2025 — Set 2026</span>
+          <span class="timeline-node" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V9q0-2 2-2zM8 7V4h8v3M2 11q10 5 20 0M12 12v4"/></svg>
+          </span>
           <div class="timeline-content">
+            <div class="timeline-meta">
+              <span class="timeline-org">Segur Pro</span>
+              <span class="timeline-badge">Encerrado</span>
+            </div>
+            <h3>Jovem Aprendiz · Assistente Administrativo</h3>
+            <p>Extraí dados de painéis do Power BI, atualizei planilhas no Excel e ajudei a preparar relatórios para as equipes administrativa e operacional.</p>
+          </div>
+        </li>
+
+        <li class="timeline-item">
+          <span class="timeline-date">2022 — 2024</span>
+          <span class="timeline-node" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>
+          </span>
+          <div class="timeline-content">
+            <div class="timeline-meta">
+              <span class="timeline-org">SENAI · Salvador — BA</span>
+              <span class="timeline-badge">Concluído</span>
+            </div>
             <h3>Técnico em Mecatrônica</h3>
-            <span class="timeline-org">SENAI · Salvador — BA</span>
+            <p>Foi no curso técnico que aprendi a dividir processos em etapas e a pensar em lógica antes de programar.</p>
           </div>
-          <span class="timeline-badge">Concluído</span>
         </li>
 
-        <li class="timeline-item reveal" data-reveal>
+        <li class="timeline-item">
           <span class="timeline-date">2022 — 2024</span>
+          <span class="timeline-node" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6q-5-4-10-2v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15"/></svg>
+          </span>
           <div class="timeline-content">
+            <div class="timeline-meta">
+              <span class="timeline-org">Escola SESI Djalma Pessoa · Salvador — BA</span>
+              <span class="timeline-badge">Concluído</span>
+            </div>
             <h3>Ensino Médio</h3>
-            <span class="timeline-org">Escola SESI Djalma Pessoa · Salvador — BA</span>
           </div>
-          <span class="timeline-badge">Concluído</span>
         </li>
       </ol>
     </div>
@@ -515,61 +550,7 @@
       </div>
 
       <div class="skills-grid">
-        <div class="skills-list">
-          <div class="skill-group reveal" data-reveal>
-            <h3>Dados</h3>
-            <div class="skill-bar">
-              <div class="skill-bar-head"><span>Python <small>Pandas, NumPy, Matplotlib</small></span><b>78%</b></div>
-              <div class="skill-track"><div class="skill-fill" style="--p:78%"></div></div>
-            </div>
-            <div class="skill-bar">
-              <div class="skill-bar-head"><span>SQL <small>SELECT, JOIN, WHERE, GROUP BY</small></span><b>74%</b></div>
-              <div class="skill-track"><div class="skill-fill" style="--p:74%"></div></div>
-            </div>
-            <div class="skill-bar">
-              <div class="skill-bar-head"><span>Power BI</span><b>80%</b></div>
-              <div class="skill-track"><div class="skill-fill" style="--p:80%"></div></div>
-            </div>
-            <div class="skill-bar">
-              <div class="skill-bar-head"><span>Bancos de dados <small>SQLite, modelagem relacional</small></span><b>70%</b></div>
-              <div class="skill-track"><div class="skill-fill" style="--p:70%"></div></div>
-            </div>
-          </div>
-
-          <div class="skill-group reveal" data-reveal>
-            <h3>Programação &amp; Backend</h3>
-            <div class="skill-bar">
-              <div class="skill-bar-head"><span>Lógica de programação</span><b>75%</b></div>
-              <div class="skill-track"><div class="skill-fill" style="--p:75%"></div></div>
-            </div>
-            <div class="skill-bar">
-              <div class="skill-bar-head"><span>Node.js &amp; Express</span><b>65%</b></div>
-              <div class="skill-track"><div class="skill-fill" style="--p:65%"></div></div>
-            </div>
-            <div class="skill-bar">
-              <div class="skill-bar-head"><span>HTML, CSS &amp; JavaScript</span><b>60%</b></div>
-              <div class="skill-track"><div class="skill-fill" style="--p:60%"></div></div>
-            </div>
-            <div class="skill-bar">
-              <div class="skill-bar-head"><span>Integração de APIs <small>Twilio, OpenAI, Google Calendar</small></span><b>68%</b></div>
-              <div class="skill-track"><div class="skill-fill" style="--p:68%"></div></div>
-            </div>
-            <div class="skill-bar">
-              <div class="skill-bar-head"><span>Git &amp; GitHub</span><b>70%</b></div>
-              <div class="skill-track"><div class="skill-fill" style="--p:70%"></div></div>
-            </div>
-          </div>
-
-          <div class="skill-group reveal" data-reveal>
-            <h3>Idiomas</h3>
-            <div class="skill-bar">
-              <div class="skill-bar-head"><span>Inglês <small>intermediário</small></span><b>55%</b></div>
-              <div class="skill-track"><div class="skill-fill" style="--p:55%"></div></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Janela de código (Resend — sempre escura, nos dois temas) -->
+        <div class="skills-list"></div>
         <div class="code-col">
           <div class="code-window reveal" data-reveal>
             <div class="window-bar">
@@ -590,11 +571,7 @@
               <div class="bar bar--hi" style="--h:94%"></div>
               <div class="bar" style="--h:70%"></div>
             </div>
-            <ul class="code-log" aria-hidden="true">
-              <li><i class="ok"></i><span>Python</span><span>análise</span><b>78%</b></li>
-              <li><i class="info"></i><span>SQL</span><span>consultas</span><b>74%</b></li>
-              <li><i class="hi"></i><span>Power BI</span><span>KPIs</span><b>80%</b></li>
-            </ul>
+
             <p class="code-foot"><span id="codeLines">4 linhas</span><span id="codeTime">0,04 s</span></p>
           </div>
         </div>
@@ -648,6 +625,225 @@
 
 </main>
 
+<template id="cv-pt-BR">
+  <article class="cv-text" lang="pt-BR">
+    <h3>JOÃO PEDRO GONZAGA DE ASSIS</h3>
+    <p>Estudante de Análise e Desenvolvimento de Sistemas | Candidato a Estágio em Análise de Dados e TI</p>
+    <p>Salvador – BA | (71) 98483-5051 | joaopedrotrabalho87k@gmail.com</p>
+    <p>LinkedIn: linkedin.com/in/joaopedroo87k | GitHub: github.com/Jotap87k | Portfólio: jotap87k.github.io</p>
+    <h4>RESUMO PROFISSIONAL</h4>
+    <p>Estudante de Análise e Desenvolvimento de Sistemas (UNIJORGE, conclusão prevista em 2027) com experiência prática em Power BI, Excel e SQL, adquirida como Jovem Aprendiz na Segur Pro, e em projetos próprios com Python, Node.js e automação. Busco estágio em Análise de Dados ou TI para transformar dados em relatórios e indicadores confiáveis que apoiem a tomada de decisão.</p>
+    <h4>FORMAÇÃO ACADÊMICA</h4>
+    <ul>
+      <li>Tecnologia em Análise e Desenvolvimento de Sistemas | UNIJORGE | 2025 – 2027 (previsão de conclusão)</li>
+      <li>Curso Técnico em Mecatrônica | SENAI, Salvador – BA | 2022 – 2024</li>
+      <li>Ensino Médio | Escola SESI Djalma Pessoa, Salvador – BA | 2022 – 2024</li>
+    </ul>
+    <h4>HABILIDADES TÉCNICAS</h4>
+    <ul>
+      <li>Análise de dados e BI: Power BI (dashboards, relatórios interativos, KPIs), Excel (planilhas), SQL (SELECT, JOIN, WHERE, GROUP BY), Python (Pandas, NumPy, Matplotlib)</li>
+      <li>Práticas de dados: limpeza e tratamento de dados, análise exploratória, visualização de dados, geração de relatórios</li>
+      <li>Desenvolvimento: JavaScript, TypeScript, Node.js, React, HTML, CSS, SQLite, PostgreSQL, Prisma, integração de APIs, Git, GitHub</li>
+      <li>Idiomas: Português (nativo), Inglês (básico a intermediário)</li>
+    </ul>
+    <h4>EXPERIÊNCIA PROFISSIONAL</h4>
+    <p><strong>Jovem Aprendiz – Assistente Administrativo</strong> | Segur Pro | maio/2025 – setembro/2026</p>
+    <ul>
+      <li>Consolidei dados de dashboards do Power BI em planilhas Excel usadas pelas áreas administrativa e operacional no acompanhamento da rotina</li>
+      <li>Atualizei e conferi planilhas operacionais para manter as informações consistentes e confiáveis</li>
+      <li>Apoiei a elaboração de relatórios internos que subsidiam decisões das equipes</li>
+      <li>Dei suporte às rotinas administrativas e operacionais do setor</li>
+    </ul>
+    <h4>PROJETOS</h4>
+    <p><strong>Análise de Dados com SQL</strong></p>
+    <p>Tecnologias: SQL, GitHub</p>
+    <ul>
+      <li>Desenvolvi consultas (SELECT, JOIN, WHERE, GROUP BY) para tratamento e análise de bases de dados, gerando insights</li>
+    </ul>
+    <p><strong>Dashboard Interativo em Power BI</strong></p>
+    <p>Tecnologias: Power BI</p>
+    <ul>
+      <li>Construí visualizações, KPIs e indicadores estratégicos para apoio à tomada de decisão</li>
+    </ul>
+    <p><strong>SaaS de Gestão Financeira</strong></p>
+    <p>Tecnologias: TypeScript, Node.js, React, PostgreSQL, Prisma, Stripe</p>
+    <ul>
+      <li>Desenvolvi plataforma web de controle financeiro com lançamentos recorrentes, metas de economia e dashboards em tempo real</li>
+      <li>Integrei assinaturas de pagamento via Stripe</li>
+    </ul>
+    <p><strong>Claria – Atendimento Automatizado via WhatsApp com IA</strong></p>
+    <p>Tecnologias: Node.js, Express, SQLite, Twilio API, Google Calendar</p>
+    <ul>
+      <li>Desenvolvi SaaS para clínicas que conduz o fluxo completo de agendamento por linguagem natural e responde dúvidas dos clientes</li>
+      <li>Implementei sincronização em tempo real com o Google Agenda e painel web para gestão de atendimentos</li>
+    </ul>
+    <h4>DIFERENCIAIS</h4>
+    <ul>
+      <li>Projetei, desenvolvi e publiquei online projetos próprios, do back-end à hospedagem</li>
+      <li>Base técnica em Mecatrônica que reforça o raciocínio lógico e a visão de processos</li>
+      <li>Disponibilidade para estágio em Análise de Dados ou TI</li>
+    </ul>
+  </article>
+</template>
+
+<template id="cv-en">
+  <article class="cv-text" lang="en">
+    <h3>JOÃO PEDRO GONZAGA DE ASSIS</h3>
+    <p>Systems Analysis and Development Student | Internship Candidate in Data Analysis and IT</p>
+    <p>Salvador – BA, Brazil | +55 71 98483-5051 | joaopedrotrabalho87k@gmail.com</p>
+    <p>LinkedIn: linkedin.com/in/joaopedroo87k | GitHub: github.com/Jotap87k | Portfolio: jotap87k.github.io</p>
+    <h4>PROFESSIONAL SUMMARY</h4>
+    <p>Systems Analysis and Development student (UNIJORGE, expected graduation in 2027) with hands-on experience in Power BI, Excel and SQL, gained as an Apprentice at Segur Pro, and in personal projects using Python, Node.js and automation. Seeking an internship in Data Analysis or IT to turn data into reliable reports and indicators that support decision-making.</p>
+    <h4>EDUCATION</h4>
+    <ul>
+      <li>Associate Degree in Systems Analysis and Development | UNIJORGE | 2025 – 2027 (expected graduation)</li>
+      <li>Technical Course in Mechatronics | SENAI, Salvador – BA, Brazil | 2022 – 2024</li>
+      <li>High School | Escola SESI Djalma Pessoa, Salvador – BA, Brazil | 2022 – 2024</li>
+    </ul>
+    <h4>TECHNICAL SKILLS</h4>
+    <ul>
+      <li>Data analysis and BI: Power BI (dashboards, interactive reports, KPIs), Excel (spreadsheets), SQL (SELECT, JOIN, WHERE, GROUP BY), Python (Pandas, NumPy, Matplotlib)</li>
+      <li>Data practices: data cleaning and preparation, exploratory analysis, data visualization, report generation</li>
+      <li>Development: JavaScript, TypeScript, Node.js, React, HTML, CSS, SQLite, PostgreSQL, Prisma, API integration, Git, GitHub</li>
+      <li>Languages: Portuguese (native), English (basic to intermediate)</li>
+    </ul>
+    <h4>PROFESSIONAL EXPERIENCE</h4>
+    <p><strong>Apprentice (Jovem Aprendiz) – Administrative Assistant</strong> | Segur Pro | May 2025 – September 2026</p>
+    <ul>
+      <li>Consolidated Power BI dashboard data into Excel spreadsheets used by the administrative and operations teams to track routine operations</li>
+      <li>Updated and reviewed operational spreadsheets to keep information consistent and reliable</li>
+      <li>Supported the preparation of internal reports that inform team decisions</li>
+      <li>Provided support for the department&#x27;s administrative and operational routines</li>
+    </ul>
+    <h4>PROJECTS</h4>
+    <p><strong>Data Analysis with SQL</strong> | SQL (SELECT, JOIN, WHERE, GROUP BY)</p>
+    <ul>
+      <li>Wrote queries (SELECT, JOIN, WHERE, GROUP BY) to clean and analyze datasets and generate insights</li>
+    </ul>
+    <p><strong>Interactive Power BI Dashboard</strong> | Power BI (dashboards, KPIs)</p>
+    <ul>
+      <li>Built visualizations, KPIs and strategic indicators to support decision-making</li>
+    </ul>
+    <p><strong>Personal Finance SaaS</strong> | TypeScript, Node.js, React, PostgreSQL, Prisma, Stripe</p>
+    <ul>
+      <li>Developed a web platform for financial management with recurring entries, savings goals and real-time dashboards</li>
+      <li>Integrated subscription payments through Stripe</li>
+    </ul>
+    <p><strong>Claria – WhatsApp Customer Service with AI</strong> | Node.js, Express, SQLite, Twilio API, Google Calendar</p>
+    <ul>
+      <li>Developed a SaaS for clinics that handles the full appointment-booking flow through natural language and answers client questions</li>
+      <li>Implemented real-time Google Calendar sync and a web panel for managing appointments</li>
+    </ul>
+    <h4>ADDITIONAL HIGHLIGHTS</h4>
+    <ul>
+      <li>Designed, developed and deployed personal projects online, from back end to hosting</li>
+      <li>Technical background in Mechatronics that strengthens logical reasoning and process thinking</li>
+      <li>Available for an internship in Data Analysis or IT</li>
+    </ul>
+  </article>
+</template>
+
+<button id="celebration" type="button" lang="pt-BR" translate="no" hidden>
+  <span class="confetti" aria-hidden="true"></span>
+  <span class="sport-scene">
+    <svg viewBox="0 0 320 350" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+      <defs>
+        <linearGradient id="gold"><stop stop-color="#bd6c10"/><stop offset=".24" stop-color="#fff5ac"/><stop offset=".52" stop-color="#ffbd2c"/><stop offset=".8" stop-color="#f29913"/><stop offset="1" stop-color="#ffdf79"/></linearGradient>
+        <linearGradient id="skin" x2=".3" y2="1"><stop stop-color="#dc976a"/><stop offset="1" stop-color="#aa593a"/></linearGradient>
+        <g id="athlete-head">
+          <path d="M148 149v22q12 13 24 0v-22" fill="#a45735"/>
+          <g fill="url(#skin)" stroke="#542f26" stroke-width="2">
+            <circle cx="115" cy="124" r="10"/><circle cx="205" cy="124" r="10"/>
+            <rect x="114" y="80" width="92" height="84" rx="39"/>
+          </g>
+          <path fill="#17161c" d="M115 122q-10-20-2-33-2-11 11-13 5-10 17-7 8-8 18-3 11-6 20 2 15-2 18 9 13 1 12 16 5 12-4 29l-6-22-8-9q-32 9-62 0l-8 10Z"/>
+          <path d="M130 110q6-5 14-2m32 0q8-3 14 2" fill="none" stroke="#301e1b" stroke-width="4"/>
+          <path d="M138 121v4m44-4v4" stroke="#241715" stroke-width="8"/>
+          <path d="M146 137h28q-2 16-14 16t-14-16" fill="#552528"/>
+          <path d="M148 138h24l-3 5h-18Z" fill="#fff"/>
+        </g>
+      </defs>
+      <ellipse cx="160" cy="326" rx="99" ry="11" fill="#000" opacity=".35"/>
+      <g class="footballer">
+        <g fill="none" stroke="#b96943" stroke-width="18"><path class="arm"/><path class="arm"/></g>
+        <defs><g id="jersey-sleeve">
+          <path d="M0-14H26V14H0a14 14 0 0 1 0-28Z" fill="#11151c" stroke="#424854" stroke-width="2"/>
+          <path d="M21-13V13" stroke="#f4f5fa" stroke-width="3"/>
+        </g></defs>
+        <use href="#jersey-sleeve" class="sleeve"/>
+        <use href="#jersey-sleeve" class="sleeve"/>
+        <path d="M140 254l-11 56m51-56 11 56" stroke="#b96943" stroke-width="23"/>
+        <path d="M135 279l-6 32m56-32 6 32" stroke="#f4f5fa" stroke-width="24"/>
+        <path d="M138 310q-35-8-39 12h43zm44 0q35-8 39 12h-43z" fill="#151922" stroke="#757b84" stroke-width="2"/>
+        <path d="M125 230h70l7 39h-38l-4-19-4 19h-38Z" fill="#161921" stroke="#333a47" stroke-width="2"/>
+        <path d="M122 164l27-3h22l27 3-4 34 2 39h-72l2-39Z" fill="#11151c" stroke="#424854" stroke-width="2"/>
+        <path d="M125 212l58-50 15 2-2 16-71 57Z" fill="#fff"/>
+        <path d="M169 178h14l-4 8 8-4v14l-8-4 4 8h-14l4-8-8 4v-14l8 4Z" fill="#ed2338"/>
+        <use href="#athlete-head"/>
+        <g id="cup">
+          <path d="M131 21H104q0 35 38 34m47-34h27q0 35-38 34" stroke="#ffce52" stroke-width="8" fill="none"/>
+          <path d="M126 12h68q-3 45-28 48v9l14 7h-40l14-7v-9q-25-3-28-48Z" fill="url(#gold)" stroke="#965813" stroke-width="1.5"/>
+          <rect x="122" y="9" width="76" height="8" rx="4" fill="url(#gold)"/>
+          <rect x="137" y="75" width="46" height="10" rx="3" fill="#28232b" stroke="#efb03d"/>
+          <path d="M160 24l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#fff3ac"/>
+          <g fill="url(#skin)" stroke="#78412b" stroke-width="1.5"><circle cx="108" cy="50" r="11"/><circle cx="212" cy="50" r="11"/></g>
+        </g>
+      </g>
+      <g class="grappler">
+        <defs>
+          <linearGradient id="gi-fabric" x2=".2" y2="1">
+            <stop stop-color="#262b35"/><stop offset=".6" stop-color="#121419"/><stop offset="1" stop-color="#090b10"/>
+          </linearGradient>
+          <linearGradient id="blue-belt" x2="0" y2="1">
+            <stop stop-color="#5596ff"/><stop offset=".35" stop-color="#2867e8"/><stop offset="1" stop-color="#1543ab"/>
+          </linearGradient>
+          <g id="gi-sleeve">
+            <path fill="url(#skin)" stroke="#7b402a" stroke-width="1.6" d="M84 171l-12-20q-6-12 3-18 9-6 16 4l4 8q4-5 7 2l-1 10 5 8Z"/>
+            <path fill="url(#gi-fabric)" stroke="#434957" stroke-width="2" d="M138 164q-15 0-24 10l-12-20-30 17 26 40q9 13 24 4l15-9Z"/>
+            <path fill="none" stroke="#59616e" stroke-width="2" d="M76 177l29-17"/>
+            <path fill="none" stroke="#090b11" stroke-width="3" d="M114 176l-3 10m7-8-1 4"/>
+          </g>
+        </defs>
+        <path d="M119 196Q160 214 201 196L207 243Q206 276 180 276H140Q114 276 113 243Z" fill="#101116"/>
+        <g class="upper">
+          <use href="#gi-sleeve"/>
+          <use href="#gi-sleeve" transform="translate(320 0) scale(-1 1)"/>
+          <path fill="url(#gi-fabric)" d="M117 184q4-21 29-23h28q25 2 29 23l-6 58h-74Z"/>
+          <path d="M139 163l21 40 21-40Z" fill="#06080b"/>
+          <path d="M133 165l27 46m27-46-43 70" stroke="#353b47" stroke-width="11"/>
+          <path d="M130 166l27 46m27-46-42 68" stroke="#606776" stroke-width="1.5"/>
+          <path d="M120 192l7 29m73-29-7 29" stroke="#080b11" stroke-width="3"/>
+          <use href="#athlete-head"/>
+        </g>
+        <g id="guard-leg">
+          <path fill="url(#gi-fabric)" stroke="#383f4c" stroke-width="2" d="M148 252l-39-39q-17-17-30 4l-31 58 34 16 17-35 21 18q21 13 28-4Z"/>
+          <path fill="none" stroke="#07090d" stroke-width="3" d="M99 256l5-18m-4 13 11-8"/>
+          <path stroke="#495160" stroke-width="2" d="M55 264l31 15"/>
+          <ellipse cx="64" cy="283" rx="19" ry="30" transform="rotate(-18 64 283)" fill="url(#skin)" stroke="#7b402a" stroke-width="2"/>
+        </g>
+        <use href="#guard-leg" transform="translate(320 0) scale(-1 1)"/>
+        <path fill="#14171e" stroke="#303644" stroke-width="2" d="M125 235h70l6 28-37 5-7-7-6 7-32-5Z"/>
+        <g fill="url(#blue-belt)" stroke="#102b68" stroke-width="1.5">
+          <path d="M122 232q38 5 76 0l1 14q-39 6-78 0Z"/>
+          <path d="M157 246l-22 27 13 5 12-26Z"/>
+          <g transform="translate(164 246) rotate(-30)">
+            <rect x="-7" width="14" height="42"/>
+            <path d="M-7 15H7V39H-7Z" fill="#090a10" stroke="none"/>
+            <path d="M-7 27H7M-7 34H7" stroke="white" stroke-width="3" stroke-linecap="butt"/>
+          </g>
+          <path d="M148 234l20-2 5 8-6 11-17-2-3-9Z"/>
+          <path d="M152 236l13 12" stroke="#90baff" stroke-width="1.5"/>
+        </g>
+      </g>
+    </svg>
+    <strong></strong><small></small>
+  </span>
+</button>
+<dialog id="viewer" aria-labelledby="viewer-title"></dialog>
+<script src="settings.js"></script>
+<script src="english.js"></script>
+<script src="land.js"></script>
+<script src="extras.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
